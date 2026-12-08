@@ -10,8 +10,8 @@ Having the tools running is not the goal. The readiness gates at the end are.
 
 | Concern                 | Tool                                                                                             |
 | ----------------------- | ------------------------------------------------------------------------------------------------ |
-| Fast test fleet         | [vpslab](https://github.com/2SSK/vpslab) containers, git submodule at `vpslab/`                  |
-| Production-parity tests | Small Ubuntu server VMs from cloud images (`vm create`)                                          |
+| Dev environment         | One libvirt VM, `ansible-lab`, from an Ubuntu cloud image (`vm create`), reset by snapshot       |
+| Demo fleet              | Several VMs, one per inventory group, created only for multi-host tests and the demo video       |
 | Host configuration      | Ansible (inventory, roles, playbooks)                                                            |
 | How services run        | Native: pinned upstream binaries or vendor apt repos, managed by systemd. No Docker              |
 | Metrics                 | node_exporter and app exporters → Prometheus                                                     |
@@ -30,8 +30,8 @@ management, a management web UI, multi-region, service discovery.
 
 ### Why native binaries and systemd instead of containers
 
-- vpslab nodes are already containers. Docker inside them means nested overlayfs,
-  iptables, and cgroups, which is complexity a real VPS doesn't have.
+- One runtime instead of two. Docker adds its own networking, iptables rules,
+  storage driver, and log path on top of the host's, and all of them need monitoring too.
 - systemd gives restart policy, resource limits (`MemoryMax`, `CPUQuota`),
   sandboxing (`ProtectSystem`, `DynamicUser`), and journald logs for free. It is
   the same mechanism the demo app uses.
@@ -46,15 +46,24 @@ management, a management web UI, multi-region, service discovery.
 | Temporal server                         | GitHub release tarball              | checksum              |
 | OpenBao                                 | GitHub release or its apt repo      | checksum or signature |
 
-## Two test layers
+## Environments
 
-| Layer                                     | What it proves                                                                                        | When                                   |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| **vpslab** (containers, seconds to reset) | Ansible connectivity, idempotency, deploys, config validation, scraping, log shipping, basic failures | Every commit                           |
-| **Ubuntu VM** (`vm create`, minutes)      | Kernel OOM, real block devices and disk exhaustion, reboots, kernel updates, firewall, SSH recovery   | VM gates in M3, M5, M9, before cutover |
+| Environment | Machines                                    | Inventory          | Used for                                              |
+| ----------- | ------------------------------------------- | ------------------ | ----------------------------------------------------- |
+| `dev`       | `ansible-lab`: 2 vCPU, 3 GiB, Ubuntu 24.04  | `inventory/dev/`   | Every commit. All groups point at this one VM         |
+| `demo`      | `mon`, `web`, `apps` VMs                    | `inventory/demo/`  | Multi-host tests (M9) and the demo video (M12)        |
+| `prod`      | The real server                             | `inventory/prod/`  | Cutover (M11)                                         |
 
-vpslab is the fast loop, not the final authority on host behaviour. A milestone
-with a VM gate is only done when the gate passes on a VM.
+- **Only the inventory changes between environments.** Roles and playbooks never
+  check which environment they run in. If a role needs `if dev`, the design is wrong.
+- **Services find each other through inventory addresses, never `localhost`.**
+  That way the same config works when the groups are split across VMs.
+- **The dev VM is disposable.** The `fresh` snapshot is the VM straight after
+  cloud-init, before Ansible touched it. `make reset` reverts to it in seconds.
+- **It is a real VM.** Kernel OOM, real block devices, reboots, kernel updates,
+  and the firewall all behave as on a VPS, so there are no separate VM gates.
+- **Image is pinned:** `ubuntu-24.04-server-cloudimg-amd64`, serial `20261017`
+  (from `/etc/cloud/build.info`).
 
 ## Monitoring requirements
 
@@ -62,7 +71,7 @@ with a VM gate is only done when the gate passes on a VM.
 | --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | 1   | CPU, memory, load, disk, inodes, read-only filesystem                     | node_exporter                                                       | `stress-ng`, a disk fill, and an inode fill each fire their alert                            |
 | 2   | systemd services: logs, failed state, restart count                       | journald → Alloy, node_exporter systemd collector                   | An error line shows in Grafana within 30s. A crash loop fires an alert                       |
-| 3   | OOM kills, kernel and cgroup (`MemoryMax`) kills kept separate            | `node_vmstat_oom_kill`, kernel and systemd journal, `memory.events` | A `MemoryMax=50M` hog shows as a cgroup kill. A host-wide hog shows as a kernel kill (VM)    |
+| 3   | OOM kills, kernel and cgroup (`MemoryMax`) kills kept separate            | `node_vmstat_oom_kill`, kernel and systemd journal, `memory.events` | A `MemoryMax=50M` hog shows as a cgroup kill. A host-wide hog shows as a kernel kill         |
 | 4   | Nginx: routes, status, latency, bytes, upstream failures, timeouts        | JSON access and error log → Alloy                                   | Load test numbers match the panel. A dead upstream fires an alert                            |
 | 5   | Packages and versions, security updates, reboot required                  | dpkg and apt → textfile collector                                   | `apt install htop` shows within one timer run. A pending kernel update shows reboot required |
 | 6   | CVEs: fixable vs unfixable, scan freshness                                | SBOM → scanner → textfile collector (counts only)                   | An old vulnerable package raises the fixable count. A stopped scan fires a stale alert       |
@@ -110,25 +119,10 @@ main ──●──●──●──●──●──●──●──●─
 refactor chore test ci`. Scopes: `ansible role/<name> obs alerts backup secrets app cli lab docs ci`.
 - **Tags:** `v2.0.0-alpha.N` per milestone, `v2.0.0` at cutover. Delete `legacy/v1` after cutover's rollback window.
 
-### vpslab submodule
-
-vpslab is its own repo with its own commits and tags, also straight to its
-`main`. Homelab pins one commit of it.
-
-```bash
-git clone --recurse-submodules git@github.com:2SSK/Homelab.git   # fresh clone
-git submodule update --init                                       # existing clone
-
-cd vpslab && git switch main    # commit and push in vpslab
-cd .. && git add vpslab && git commit -m "chore(lab): bump vpslab to <tag>"
-```
-
-Homelab only points at vpslab commits that are pushed to vpslab's `main`.
-
 ### Commit checklist
 
 - [ ] `make lint` passes (yamllint, ansible-lint, shellcheck, promtool, golangci-lint)
-- [ ] Fresh lab: `make lab-reset && make apply` succeeds
+- [ ] Fresh VM: `make reset && make apply` succeeds
 - [ ] The second `make apply` reports `changed=0` on every host
 - [ ] `make check` (`--check --diff`) shows no unexpected changes
 - [ ] The task's "done when" was demonstrated
@@ -138,8 +132,8 @@ Homelab only points at vpslab commits that are pushed to vpslab's `main`.
 
 |     | Milestone                                   | Repo               | Weeks                 | Tag             |
 | --- | ------------------------------------------- | ------------------ | --------------------- | --------------- |
-| M0  | Freeze v1, add the submodule                | Homelab            | 0.5                   | `v1.0.0`        |
-| M1  | vpslab nodes behave like production servers | vpslab             | 2                     | vpslab `v0.2.0` |
+| M0  | Freeze v1                                   | Homelab            | 0.5                   | `v1.0.0`        |
+| M1  | Dev VM                                      | Homelab            | 0.5                   |                 |
 | M2  | Cleanup and skeleton                        | Homelab            | 1                     |                 |
 | M3  | Ansible baseline and safe operations        | Homelab            | 4                     | `alpha.1`       |
 | M4  | Observability core                          | Homelab            | 3                     | `alpha.2`       |
@@ -150,8 +144,9 @@ Homelab only points at vpslab commits that are pushed to vpslab's `main`.
 | M9  | Reliability proof                           | Homelab            | 3                     | `beta.2`        |
 | M10 | Go CLI                                      | Homelab            | 3                     | `rc.1`          |
 | M11 | Production cutover                          | Homelab            | 1 + 2 rollback window | `v2.0.0`        |
+| M12 | Demo fleet and recording                    | Homelab            | 1                     |                 |
 
-Total is about 32 weeks at 1–2 hours a day.
+Total is about 31 weeks at 1–2 hours a day.
 
 ---
 
@@ -160,65 +155,40 @@ Total is about 32 weeks at 1–2 hours a day.
 - [x] M0.1 Tag `v1.0.0`, create and push `legacy/v1`
 - [x] M0.2 Disable the deploy and shellcheck workflows
 - [ ] M0.3 Switch the real server to `legacy/v1`
-- [x] M0.4 Add vpslab as a submodule at `vpslab/`, and add this roadmap
+- [x] M0.4 Add this roadmap. (vpslab was tried as a submodule, then replaced by the dev VM)
 - [ ] M0.5 Answer the open decisions at the bottom of this file
 
-### M1: vpslab nodes behave like production servers
+### M1: Dev VM
 
-Today `free`, `top`, `/proc/loadavg`, and node_exporter on a node show **your
-workstation's** numbers, a disk fill fills your own disk, and `make down` throws
-the node away. Every monitoring milestone depends on these being true.
+One real Ubuntu VM that can be reset to clean in seconds. Everything up to M9 is
+built and tested on it.
 
-Since the stack runs as native services, nodes don't need Docker inside them.
+- [x] M1.1 Create it: `vm create ansible-lab --image ubuntu:24.04 --cpus 2 --mem 3G --disk 30G`.
+      cloud-init gives user `ssk` with key-only SSH and passwordless sudo
+- [ ] M1.2 **Stable address:** a libvirt DHCP reservation pins `ansible-lab` to
+      `192.168.122.208`. Done when the IP survives `vm stop` / `vm start`
+- [ ] M1.3 **Clean snapshot:** after `cloud-init status --wait` reports `done`,
+      `vm stop ansible-lab && vm snap ansible-lab fresh`. No Ansible run before this
+- [ ] M1.4 `~/.ssh/config` entry `Host ansible-lab`, so `ssh ansible-lab` works
+      with no options
+- [ ] M1.5 `inventory/dev/hosts.yml`: groups `monitoring`, `web`, `apps`, all
+      containing `ansible-lab`, and `nodes` as their parent. `ansible_user: ssk`,
+      `private_ip: 192.168.122.208`, `env: dev`
+- [ ] M1.6 `make reset`: `vm stop`, `vm revert ansible-lab fresh`, `vm start`, then
+      wait for SSH. Done when `make reset && ansible -i inventory/dev all -m ping`
+      succeeds from scratch
 
-**The server is saved**
-
-- [ ] M1.1 **Node state on volumes:** `/etc`, `/var`, `/home`, `/root`, `/opt`,
-      and `/srv` live on named volumes per node. `/proc`, `/sys`, `/run`, and `/tmp`
-      do not. Done when a file and an installed package on vps-02 survive
-      `docker compose down && make up`.
-- [ ] M1.2 **Boot persistence:** nodes come back on their own after a host reboot
-      or a Docker restart, with the same machine-id, SSH host keys, and IP. Done when
-      you reboot the host and `make check` passes with no `known_hosts` warning.
-- [ ] M1.3 **Clear lifecycle:** `stop`/`start` is power off and on, `down`/`up`
-      replaces the hardware but keeps the disk, and `destroy` wipes a node for good.
-      `make reset` = `destroy` + `up`. Done when each target does what its name says.
-
-**The numbers are true**
-
-- [ ] M1.4 **LXCFS:** run `lxcfs` on the host with loadavg enabled. Bind its
-      `/proc/{meminfo,cpuinfo,stat,loadavg,uptime,diskstats,swaps}` into every node.
-      Done when `free -m` matches `mem_limit`, `nproc` matches `cpus`, and
-      `stress-ng --cpu 1` raises one node's load but not its neighbours'.
-- [ ] M1.5 **Per-node sizing:** each node gets its own CPU and memory, kept in one
-      place. Start with vps-01 2 CPU / 2 GiB (monitoring), vps-02 1 / 1 GiB (web),
-      vps-03 2 / 3 GiB (Temporal and Postgres). These get re-measured in M9.
-- [ ] M1.6 **Own disk:** each node's state volumes sit on a fixed-size filesystem
-      (spike: loop-backed ext4 image vs XFS project quota), so filling it cannot fill
-      the host. Done when `df -h /var` shows the node's size and `fallocate` past it
-      fails on that node only.
-- [ ] M1.7 **node_exporter tells the truth:** run node_exporter by hand on a node
-      and compare CPU, memory, load, and filesystem metrics with the limits. Done
-      when every number matches, or the mismatch is understood and written down.
-
-**Parity and gaps**
-
-- [ ] M1.8 **Cloud-image parity:** match a fresh Ubuntu server cloud image, with
-      `python3` present, journald persistent, and the same default packages. Done when
-      `ansible -m ping` works on a fresh node with no bootstrap play.
-- [ ] M1.9 **Known gaps:** document in the vpslab README what still differs from a
-      VM: shared kernel (kernel log, kernel OOM, eBPF, kernel updates), no real block
-      device, no reboot of the kernel. Each item points to the VM gate that covers it.
-- [ ] M1.10 Extend `make test` to assert M1.1–M1.8. Tag vpslab `v0.2.0` and bump the submodule.
+The first login user is `ssk`, like `ubuntu` or `root` on a new VPS. The baseline
+role creates the real admin user (M3.2). There is no separate bootstrap script.
 
 ### M2: Cleanup and skeleton
 
 - [ ] M2.1 Delete dead v1 paths: `osquery/`, `prometheus/archived/`, the
       `.ssh-enhanced` promtail config, `cli/remove/`, the old workflows. Remove
       tethering and networkd unless they are still needed.
-- [ ] M2.2 Create the v2 layout: `ansible.cfg inventory/{lab,vm} playbooks roles tests docs/{adr,runbooks}`
+- [ ] M2.2 Create the v2 layout: `ansible.cfg inventory/{dev,demo} playbooks roles tests docs/{adr,runbooks}`
 - [ ] M2.3 Pin the toolchain: `ansible-core`, `ansible-lint`, `yamllint`, and a `requirements.yml` for collections
-- [ ] M2.4 Makefile: `lint lab-up lab-reset apply check`. The lab targets call `make -C vpslab`
+- [ ] M2.4 Makefile: `lint reset apply check`. `INVENTORY` defaults to `inventory/dev`
 - [ ] M2.5 CI `lint.yml` on every push to `main`
 - [ ] M2.6 README: what v2 is, current status, quickstart
 
@@ -228,14 +198,15 @@ Done when `make lint` is green locally and in CI.
 
 **Baseline**
 
-- [ ] M3.1 `inventory/lab/hosts.yml`. Groups: `monitoring` (vps-01), `web` (vps-02),
-      `apps` (vps-03), `nodes` (all). Each host has an SSH address (`127.0.0.1:220N`),
-      a `private_ip` (`10.80.0.1N`), and `env: lab`. Keys come from `vpslab/keys/`.
-- [ ] M3.2 `roles/baseline`: packages, timezone, admin user, journald persistent with size cap, NTP
+- [ ] M3.1 `group_vars/` for `all`, `monitoring`, `web`, `apps`. Nothing host-specific in roles
+- [ ] M3.2 `roles/baseline`: packages, timezone, admin user, journald persistent
+      with size cap, NTP, and a break-glass console password from vault
 - [ ] M3.3 `playbooks/site.yml`, with `make apply` and `make check`
 - [ ] M3.4 `tests/idempotency.sh`: run twice, fail if the second run changed anything
 - [ ] M3.5 `roles/ssh_hardening`: drop-in config, `validate: sshd -t`, restart handler
-- [ ] M3.6 Lockout drill: break sshd, recover with `make -C vpslab console 02`, write `docs/runbooks/ssh-lockout.md`
+- [ ] M3.6 Lockout drill: break sshd, recover through
+      `virsh -c qemu:///system console ansible-lab` with the break-glass password
+      (the same path as a VPS provider's web console). Write `docs/runbooks/ssh-lockout.md`
 - [ ] M3.7 `roles/firewall`: nftables, default deny inbound, allow SSH and only
       the ports each group needs from `private_ip` ranges
 - [ ] M3.8 ansible-vault for bootstrap secrets only: `group_vars/all/vault.yml`, password file outside the repo
@@ -252,15 +223,10 @@ Done when `make lint` is green locally and in CI.
       restart, health check. The previous version stays for rollback
 - [ ] M3.13 OS maintenance: unattended security updates, reboot-required
       detection, `playbooks/patch.yml` that patches and reboots one host at a time
-      with post-reboot health checks. Runbook for emergency patching
+      with post-reboot health checks. Prove it with a real kernel update and
+      reboot of `ansible-lab`. Runbook for emergency patching
 
-**VM gate 1**
-
-- [ ] M3.14 `vm create` an Ubuntu server VM, add it as `inventory/vm/`, and run
-      `site.yml` and `patch.yml` (including a real kernel update and reboot) against it
-
-Done when `make lab-reset && make apply && make test-idempotency && make check`
-is all green, and VM gate 1 passes.
+Done when `make reset && make apply && make test-idempotency && make check` is all green.
 
 ### M4: Observability core (requirements 1 and 2)
 
@@ -286,15 +252,17 @@ is all green, and VM gate 1 passes.
 - [ ] M4.10 Services dashboard showing log volume, error rate, failed units, restarts
 - [ ] M4.11 Delete v1 observability, `cli/homelab.sh`, promtail. Rewrite `docs/observability.md`
 
-Done when stopping a node fires exactly one `InstanceDown` to the external
-receiver, stopping Prometheus makes the external heartbeat page, and service logs
-appear in Grafana.
+Done when stopping node_exporter fires exactly one `InstanceDown` to the external
+receiver, `vm stop ansible-lab` makes the external heartbeat page, and service
+logs appear in Grafana. (A host can't report its own death. That is why the
+heartbeat is outside it.)
 
 ### M5: Advanced host monitoring (requirements 3 to 7)
 
 - [ ] M5.1 **OOM:** alert on `node_vmstat_oom_kill`. Alloy parses kernel `Killed
 process` lines and systemd `oom-kill` results separately, with the process as
-      structured metadata. Dashboard with kills per day, kernel vs cgroup, top processes
+      structured metadata. Dashboard with kills per day, kernel vs cgroup, top
+      processes. Prove both paths: a `MemoryMax` hog and a host-wide hog
 - [ ] M5.2 **Nginx:** `roles/nginx` on `web`. JSON access log (`uri status
 request_time upstream_status upstream_response_time request_length bytes_sent`)
       and the error log. Validated with `nginx -t`
@@ -312,12 +280,10 @@ request_time upstream_status upstream_response_time request_length bytes_sent`)
       metrics, plus the last-success timestamp. Per-CVE detail as JSON logs in Loki
 - [ ] M5.9 **Egress E0:** bytes out per host per day and month, plus a cost panel
       (price per GB as a variable). Budget alert
-- [ ] M5.10 **VM gate 2:** run M5.1 with a host-wide memory hog on the VM. The
-      kernel OOM path must show up
-- [ ] M5.11 Optional, does not block: **Egress E1**, per-service bytes via
-      nftables `socket cgroupv2` counters. Validate on the VM's kernel first
+- [ ] M5.10 Optional, does not block: **Egress E1**, per-service bytes via
+      nftables `socket cgroupv2` counters
 
-Done when requirements 3 to 6 and 7 E0 pass, and VM gate 2 passes.
+Done when requirements 3 to 6 and 7 E0 pass.
 
 ### M6: Backup and restore
 
@@ -330,7 +296,7 @@ A successful backup job is not proof. A restore is.
 - [ ] M6.3 Config and state: Grafana database, Prometheus snapshot API (not a raw
       copy of a live TSDB), Loki data if within RPO, Alertmanager silences
 - [ ] M6.4 Alerts: `BackupStale`, `BackupFailed`, repository check failed
-- [ ] M6.5 Restore drill: destroy vps-01, `make apply`, restore, verify
+- [ ] M6.5 Restore drill: `make reset` (the VM is now blank), `make apply`, restore, verify
       dashboards and history are back. Record the actual RTO
 - [ ] M6.6 Delete v1 `stacks/backup`, `docker/backup-image`, the backup CLI and its workflow
 
@@ -349,7 +315,7 @@ into OpenBao. The recovery material lives offline, never on the servers.
 - [ ] M7.5 Move secrets out of ansible-vault. Ansible reads them with the `community.hashi_vault` lookup
 - [ ] M7.6 Apps read secrets at startup, not per request. A store outage doesn't take the app down
 - [ ] M7.7 Monitoring: metrics, `SecretStoreSealed`, token and lease expiry, audit failures
-- [ ] M7.8 Raft snapshots added to backups. Restore drill: rebuild vps-01, restore
+- [ ] M7.8 Raft snapshots added to backups. Restore drill: `make reset`, `make apply`, restore
       the snapshot, unseal with the offline keys, Ansible works again
 
 Done when only bootstrap secrets remain in ansible-vault, and the rebuild-restore-unseal drill passes.
@@ -358,13 +324,16 @@ Done when only bootstrap secrets remain in ansible-vault, and the rebuild-restor
 
 A simple app built to be operated. It lives in its own repo. Homelab deploys and monitors it.
 
-| Component                     | Node                        | Runs as                   |
-| ----------------------------- | --------------------------- | ------------------------- |
-| Next.js frontend              | vps-02 (`web`) behind nginx | systemd                   |
-| Go API and Go Temporal worker | vps-03 (`apps`)             | systemd                   |
-| Temporal server               | vps-03 (`apps`)             | systemd, release binary   |
-| Postgres                      | vps-03 (`apps`)             | systemd, PGDG package     |
-| Tempo                         | vps-01 (`monitoring`)       | systemd, Grafana apt repo |
+| Component                     | Group                 | Runs as                   |
+| ----------------------------- | --------------------- | ------------------------- |
+| Next.js frontend              | `web`, behind nginx   | systemd                   |
+| Go API and Go Temporal worker | `apps`                | systemd                   |
+| Temporal server               | `apps`                | systemd, release binary   |
+| Postgres                      | `apps`                | systemd, PGDG package     |
+| Tempo                         | `monitoring`          | systemd, Grafana apt repo |
+
+In dev all groups are `ansible-lab`. Before M8.3, raise it to 4 GiB and take a new
+`fresh` snapshot. M9.6 measures whether that is enough.
 
 ```
 build → verify checksum → preflight → backup and migration check → deploy → health check
@@ -412,7 +381,10 @@ failing activity and an SLO burn each fire an alert.
 - [ ] M9.5 Full rebuild drill: destroy a node, provision, restore, verify. Record RPO and RTO
 - [ ] M9.6 Resource budget per node measured under load (ingestion rate, disk
       growth, workflow throughput, DB connections). Update sizes and retention
-- [ ] M9.7 **VM gate 3:** run the host-level scenarios on VMs
+- [ ] M9.7 **Multi-host scenarios** that one VM can't show: create the `demo`
+      fleet from M12.1 for these, then delete it. Another node down fires
+      `InstanceDown`, losing the monitoring host pages through the heartbeat,
+      cross-host firewall rules allow only what each group needs
 
 Done when every scenario passes in one run, with MTTD, MTTR, RPO, and RTO recorded.
 
@@ -439,6 +411,18 @@ Done when `go test -race` passes with ≥ 80% coverage and golangci-lint is clea
       post-deploy checklist (readiness gates below)
 - [ ] M11.4 Two-week rollback window during which v1 stays recoverable
 - [ ] M11.5 Delete `legacy/v1`, tag `v2.0.0`
+
+### M12: Demo fleet and recording
+
+The proof that environments differ only by inventory.
+
+- [ ] M12.1 Create `mon` (2 vCPU / 2 GiB), `web` (1 / 1 GiB), `apps` (2 / 3 GiB)
+      from the pinned image, each with a DHCP reservation. Stop `ansible-lab` first
+- [ ] M12.2 `inventory/demo/hosts.yml`: one VM per group, `env: demo`
+- [ ] M12.3 `make apply INVENTORY=inventory/demo` from blank VMs, with no change
+      to any role or playbook. A required change is a bug, fixed on `main` and retested on dev
+- [ ] M12.4 Record: provision, dashboards, a chaos scenario firing and recovering
+      by its runbook, a broken release rolling back
 
 ## Production readiness gates
 
@@ -487,8 +471,8 @@ v2 is done when all of these pass on VMs and on the real server.
 
 ## Open decisions (answer in M0)
 
-1. **Ubuntu version:** 24.04 LTS (vpslab today) or 26.04 LTS. vpslab, VMs, and
-   the real server should all match.
+1. **Ubuntu version:** 24.04 LTS for now (the dev VM). Move to 26.04 only if the
+   real server moves. Dev, demo, and prod must all run the same release.
 2. **Alert receiver and heartbeat:** email, Telegram, or ntfy, plus an external
    heartbeat service (e.g. healthchecks.io).
 3. **Off-host backup target:** a cloud bucket (S3-compatible) or another machine.
