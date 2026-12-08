@@ -29,7 +29,9 @@ echo -e "Reset the VM...\n"
 make reset VM="$VM"
 echo ""
 
-echo "Verify the Reset..."
-echo "ls ~/"
-ssh "$VM" "test -e ~/test.txt"
-echo="exit=$?"
+echo "Verify the reset..."
+if ssh "$VM" "test -e ~/test.txt"; then
+	echo "FAIL: ~/test.txt survived the reset"
+	exit 1
+fi
+echo "PASS: VM is back at the fresh snapshot"
