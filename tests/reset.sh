@@ -1,8 +1,8 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
-VM="$1"
+VM="${1:-ansible-lab}"
 
 echo "Check VM status..."
 vm status "$VM"
@@ -32,3 +32,4 @@ echo ""
 echo "Verify the Reset..."
 echo "ls ~/"
 ssh "$VM" "test -e ~/test.txt"
+echo="exit=$?"
