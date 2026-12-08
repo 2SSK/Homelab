@@ -8,22 +8,22 @@ Having the tools running is not the goal. The readiness gates at the end are.
 
 ## What v2 is
 
-| Concern                 | Tool                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------ |
-| Dev environment         | One libvirt VM, `ansible-lab`, from an Ubuntu cloud image (`vm create`), reset by snapshot       |
-| Demo fleet              | Several VMs, one per inventory group, created only for multi-host tests and the demo video       |
-| Host configuration      | Ansible (inventory, roles, playbooks)                                                            |
-| How services run        | Native: pinned upstream binaries or vendor apt repos, managed by systemd. No Docker              |
-| Metrics                 | node_exporter and app exporters → Prometheus                                                     |
-| Logs                    | journald and files → Grafana Alloy → Loki                                                        |
-| Traces                  | OTel SDKs → Alloy (OTLP) → Tempo, added with the app                                             |
-| Dashboards              | Grafana, provisioned from git                                                                    |
-| Alerts                  | Prometheus and Loki rules → Alertmanager → a receiver outside the lab, plus an external Watchdog |
-| Backups                 | restic to an off-host repository, database-aware for Postgres                                    |
-| Bootstrap secrets       | ansible-vault (only what is needed to reach the secret store)                                    |
-| Other secrets           | OpenBao (single node, ADR before M7)                                                             |
-| Demo app                | Go API and Temporal worker, Temporal server, Postgres, Next.js                                   |
-| Operator CLI            | Go, built last, wrapping Ansible and the stack's APIs                                            |
+| Concern            | Tool                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| Dev environment    | One libvirt VM, `ansible-lab`, from an Ubuntu cloud image (`vm create`), reset by snapshot       |
+| Demo fleet         | Several VMs, one per inventory group, created only for multi-host tests and the demo video       |
+| Host configuration | Ansible (inventory, roles, playbooks)                                                            |
+| How services run   | Native: pinned upstream binaries or vendor apt repos, managed by systemd. No Docker              |
+| Metrics            | node_exporter and app exporters → Prometheus                                                     |
+| Logs               | journald and files → Grafana Alloy → Loki                                                        |
+| Traces             | OTel SDKs → Alloy (OTLP) → Tempo, added with the app                                             |
+| Dashboards         | Grafana, provisioned from git                                                                    |
+| Alerts             | Prometheus and Loki rules → Alertmanager → a receiver outside the lab, plus an external Watchdog |
+| Backups            | restic to an off-host repository, database-aware for Postgres                                    |
+| Bootstrap secrets  | ansible-vault (only what is needed to reach the secret store)                                    |
+| Other secrets      | OpenBao (single node, ADR before M7)                                                             |
+| Demo app           | Go API and Temporal worker, Temporal server, Postgres, Next.js                                   |
+| Operator CLI       | Go, built last, wrapping Ansible and the stack's APIs                                            |
 
 Not planned: Kubernetes, Docker on the servers, custom collectors or config
 management, a management web UI, multi-region, service discovery.
@@ -48,11 +48,11 @@ management, a management web UI, multi-region, service discovery.
 
 ## Environments
 
-| Environment | Machines                                    | Inventory          | Used for                                              |
-| ----------- | ------------------------------------------- | ------------------ | ----------------------------------------------------- |
-| `dev`       | `ansible-lab`: 2 vCPU, 3 GiB, Ubuntu 24.04  | `inventory/dev/`   | Every commit. All groups point at this one VM         |
-| `demo`      | `mon`, `web`, `apps` VMs                    | `inventory/demo/`  | Multi-host tests (M9) and the demo video (M12)        |
-| `prod`      | The real server                             | `inventory/prod/`  | Cutover (M11)                                         |
+| Environment | Machines                                   | Inventory         | Used for                                       |
+| ----------- | ------------------------------------------ | ----------------- | ---------------------------------------------- |
+| `dev`       | `ansible-lab`: 2 vCPU, 3 GiB, Ubuntu 24.04 | `inventory/dev/`  | Every commit. All groups point at this one VM  |
+| `demo`      | `mon`, `web`, `apps` VMs                   | `inventory/demo/` | Multi-host tests (M9) and the demo video (M12) |
+| `prod`      | The real server                            | `inventory/prod/` | Cutover (M11)                                  |
 
 - **Only the inventory changes between environments.** Roles and playbooks never
   check which environment they run in. If a role needs `if dev`, the design is wrong.
@@ -130,21 +130,21 @@ refactor chore test ci`. Scopes: `ansible role/<name> obs alerts backup secrets 
 
 ## Milestones
 
-|     | Milestone                                   | Repo               | Weeks                 | Tag             |
-| --- | ------------------------------------------- | ------------------ | --------------------- | --------------- |
-| M0  | Freeze v1                                   | Homelab            | 0.5                   | `v1.0.0`        |
-| M1  | Dev VM                                      | Homelab            | 0.5                   |                 |
-| M2  | Cleanup and skeleton                        | Homelab            | 1                     |                 |
-| M3  | Ansible baseline and safe operations        | Homelab            | 4                     | `alpha.1`       |
-| M4  | Observability core                          | Homelab            | 3                     | `alpha.2`       |
-| M5  | Advanced host monitoring                    | Homelab            | 5                     | `alpha.3`       |
-| M6  | Backup and restore                          | Homelab            | 2                     | `alpha.4`       |
-| M7  | Secret store                                | Homelab            | 2                     | `alpha.5`       |
-| M8  | Demo app with a real deployment lifecycle   | Homelab + app repo | 5                     | `beta.1`        |
-| M9  | Reliability proof                           | Homelab            | 3                     | `beta.2`        |
-| M10 | Go CLI                                      | Homelab            | 3                     | `rc.1`          |
-| M11 | Production cutover                          | Homelab            | 1 + 2 rollback window | `v2.0.0`        |
-| M12 | Demo fleet and recording                    | Homelab            | 1                     |                 |
+|     | Milestone                                 | Repo               | Weeks                 | Tag       |
+| --- | ----------------------------------------- | ------------------ | --------------------- | --------- |
+| M0  | Freeze v1                                 | Homelab            | 0.5                   | `v1.0.0`  |
+| M1  | Dev VM                                    | Homelab            | 0.5                   |           |
+| M2  | Cleanup and skeleton                      | Homelab            | 1                     |           |
+| M3  | Ansible baseline and safe operations      | Homelab            | 4                     | `alpha.1` |
+| M4  | Observability core                        | Homelab            | 3                     | `alpha.2` |
+| M5  | Advanced host monitoring                  | Homelab            | 5                     | `alpha.3` |
+| M6  | Backup and restore                        | Homelab            | 2                     | `alpha.4` |
+| M7  | Secret store                              | Homelab            | 2                     | `alpha.5` |
+| M8  | Demo app with a real deployment lifecycle | Homelab + app repo | 5                     | `beta.1`  |
+| M9  | Reliability proof                         | Homelab            | 3                     | `beta.2`  |
+| M10 | Go CLI                                    | Homelab            | 3                     | `rc.1`    |
+| M11 | Production cutover                        | Homelab            | 1 + 2 rollback window | `v2.0.0`  |
+| M12 | Demo fleet and recording                  | Homelab            | 1                     |           |
 
 Total is about 31 weeks at 1–2 hours a day.
 
@@ -165,16 +165,16 @@ built and tested on it.
 
 - [x] M1.1 Create it: `vm create ansible-lab --image ubuntu:24.04 --cpus 2 --mem 3G --disk 30G`.
       cloud-init gives user `ssk` with key-only SSH and passwordless sudo
-- [ ] M1.2 **Stable address:** a libvirt DHCP reservation pins `ansible-lab` to
+- [x] M1.2 **Stable address:** a libvirt DHCP reservation pins `ansible-lab` to
       `192.168.122.208`. Done when the IP survives `vm stop` / `vm start`
-- [ ] M1.3 **Clean snapshot:** after `cloud-init status --wait` reports `done`,
+- [x] M1.3 **Clean snapshot:** after `cloud-init status --wait` reports `done`,
       `vm stop ansible-lab && vm snap ansible-lab fresh`. No Ansible run before this
-- [ ] M1.4 `~/.ssh/config` entry `Host ansible-lab`, so `ssh ansible-lab` works
+- [x] M1.4 `~/.ssh/config` entry `Host ansible-lab`, so `ssh ansible-lab` works
       with no options
-- [ ] M1.5 `inventory/dev/hosts.yml`: groups `monitoring`, `web`, `apps`, all
+- [x] M1.5 `inventory/dev/hosts.yml`: groups `monitoring`, `web`, `apps`, all
       containing `ansible-lab`, and `nodes` as their parent. `ansible_user: ssk`,
       `private_ip: 192.168.122.208`, `env: dev`
-- [ ] M1.6 `make reset`: `vm stop`, `vm revert ansible-lab fresh`, `vm start`, then
+- [x] M1.6 `make reset`: `vm stop`, `vm revert ansible-lab fresh`, `vm start`, then
       wait for SSH. Done when `make reset && ansible -i inventory/dev all -m ping`
       succeeds from scratch
 
@@ -324,13 +324,13 @@ Done when only bootstrap secrets remain in ansible-vault, and the rebuild-restor
 
 A simple app built to be operated. It lives in its own repo. Homelab deploys and monitors it.
 
-| Component                     | Group                 | Runs as                   |
-| ----------------------------- | --------------------- | ------------------------- |
-| Next.js frontend              | `web`, behind nginx   | systemd                   |
-| Go API and Go Temporal worker | `apps`                | systemd                   |
-| Temporal server               | `apps`                | systemd, release binary   |
-| Postgres                      | `apps`                | systemd, PGDG package     |
-| Tempo                         | `monitoring`          | systemd, Grafana apt repo |
+| Component                     | Group               | Runs as                   |
+| ----------------------------- | ------------------- | ------------------------- |
+| Next.js frontend              | `web`, behind nginx | systemd                   |
+| Go API and Go Temporal worker | `apps`              | systemd                   |
+| Temporal server               | `apps`              | systemd, release binary   |
+| Postgres                      | `apps`              | systemd, PGDG package     |
+| Tempo                         | `monitoring`        | systemd, Grafana apt repo |
 
 In dev all groups are `ansible-lab`. Before M8.3, raise it to 4 GiB and take a new
 `fresh` snapshot. M9.6 measures whether that is enough.

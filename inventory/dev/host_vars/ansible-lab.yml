@@ -1,3 +1,4 @@
 ---
 # Development server: ansible-lab
 ansible_host: 192.168.122.208
+private_ip: 192.168.122.208
