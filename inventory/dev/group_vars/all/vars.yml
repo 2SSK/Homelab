@@ -1,0 +1,9 @@
+---
+# Common variables for Development environment
+
+# SSH Connection Settings
+ansible_user: ssk
+ansible_python_interpreter: /usr/bin/python3
+
+# Server metadata
+env: dev
