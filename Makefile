@@ -1,5 +1,8 @@
 VM ?= ansible-lab
 
+INVENTORY ?= inventory/dev
+PLAYBOOK ?= playbooks/site.yml
+
 .PHONY: help reset
 
 # =============================================================================
@@ -31,4 +34,7 @@ reset:
 	@echo ""
 	@echo "SSH is ready."
 	@echo "Reset complete."
+
+run:
+	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK)
 

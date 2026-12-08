@@ -186,8 +186,8 @@ role creates the real admin user (M3.2). There is no separate bootstrap script.
 - [x] M2.1 Delete dead v1 paths: `osquery/`, `prometheus/archived/`, the
       `.ssh-enhanced` promtail config, `cli/remove/`, the old workflows. Remove
       tethering and networkd unless they are still needed.
-- [ ] M2.2 Create the v2 layout: `ansible.cfg inventory/{dev,demo} playbooks roles tests docs/{adr,runbooks}`
-- [ ] M2.3 Pin the toolchain: `ansible-core`, `ansible-lint`, `yamllint`, and a `requirements.yml` for collections
+- [x] M2.2 Create the v2 layout: `ansible.cfg inventory/{dev,demo} playbooks roles tests docs/{adr,runbooks}`
+- [x] M2.3 Pin the toolchain: `ansible-core`, `ansible-lint`, `yamllint`, and a `requirements.yml` for collections
 - [ ] M2.4 Makefile: `lint reset apply check`. `INVENTORY` defaults to `inventory/dev`
 - [ ] M2.5 CI `lint.yml` on every push to `main`
 - [ ] M2.6 README: what v2 is, current status, quickstart

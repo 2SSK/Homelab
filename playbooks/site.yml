@@ -1,0 +1,7 @@
+---
+- name: Ansible module ping
+  hosts: nodes
+
+  tasks:
+    - name: Test connectivity
+      ansible.builtin.ping:
