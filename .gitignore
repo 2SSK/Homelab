@@ -31,3 +31,5 @@ stacks/observability/promtail/*.backup*
 *.db-shm
 *.db-wal
 *.log
+
+.venv/
