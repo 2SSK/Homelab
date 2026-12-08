@@ -183,7 +183,7 @@ role creates the real admin user (M3.2). There is no separate bootstrap script.
 
 ### M2: Cleanup and skeleton
 
-- [ ] M2.1 Delete dead v1 paths: `osquery/`, `prometheus/archived/`, the
+- [x] M2.1 Delete dead v1 paths: `osquery/`, `prometheus/archived/`, the
       `.ssh-enhanced` promtail config, `cli/remove/`, the old workflows. Remove
       tethering and networkd unless they are still needed.
 - [ ] M2.2 Create the v2 layout: `ansible.cfg inventory/{dev,demo} playbooks roles tests docs/{adr,runbooks}`
