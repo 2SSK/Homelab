@@ -3,7 +3,7 @@ VM ?= ansible-lab
 INVENTORY ?= inventory/dev
 PLAYBOOK ?= playbooks/site.yml
 
-.PHONY: help reset
+.PHONY: help lint apply check reset
 
 # =============================================================================
 # Help
@@ -11,12 +11,32 @@ PLAYBOOK ?= playbooks/site.yml
 help:
 	@echo "Available targets:"
 	@echo "  help   - Show this help"
+	@echo "  lint   - Run all linters"
+	@echo "  apply  - Apply Ansible Playbook"
+	@echo "  check  - Run Ansible in check mode with diff"
 	@echo "  reset  - Reset the $(VM)"
+
+# =============================================================================
+# Lint
+# =============================================================================
+
+lint:
+	uv run yamllint .
+	uv run ansible-lint
+	shellcheck tests/*.sh
+
+# =============================================================================
+# Ansible
+# =============================================================================
+apply:
+	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK)
+
+check:
+	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --check --diff
 
 # =============================================================================
 # VMs Operations
 # =============================================================================
-
 reset:
 	@echo "Stopping VM..."
 	vm stop $(VM)
@@ -34,7 +54,3 @@ reset:
 	@echo ""
 	@echo "SSH is ready."
 	@echo "Reset complete."
-
-run:
-	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK)
-
