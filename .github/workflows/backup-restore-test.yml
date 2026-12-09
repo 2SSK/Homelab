@@ -1,3 +1,4 @@
+---
 name: Backup Restore Test (self-hosted)
 
 on:
@@ -13,7 +14,6 @@ jobs:
 
       - name: Stage latest snapshot
         run: |
-          # This action assumes the self-hosted runner has restic installed and the RESTIC_* env configured
           ./stacks/backup/restore.sh stage latest
 
       - name: Run verification
@@ -26,8 +26,3 @@ jobs:
           name: restore-report
           path: |
             /var/backups/homelab/*/restore-report-*.json
-
-# Notes for operators:
-# - Configure your self-hosted runner with RESTIC_REPOSITORY and RESTIC_PASSWORD_FILE in the runner's environment
-# - Ensure the runner user can run restic and has access to the backup mount
-# - This workflow is for non-destructive staging & verification (not for destructive restores)

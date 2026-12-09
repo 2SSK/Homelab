@@ -4,14 +4,16 @@ extends: default
 ignore: |
   .venv/
   .git/
-  .github/
   .ansible/
   stacks/
   cli/
   docker/
-  dottfiles/
+  dotfiles/
+
 
 rules:
+  truthy:
+    check-keys: false
   comments:
     min-spaces-from-content: 1
   comments-indentation: false

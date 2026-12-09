@@ -9,7 +9,7 @@ v1 (shell scripts and Docker Compose) is frozen at tag `v1.0.0` and branch `lega
 
 ## Status
 
-v2 is in progress, milestone **M2: cleanup and skeleton**. The plan and its
+v2 is in progress, milestone **M3: Ansible baseline and safe operations**. The plan and its
 progress are in [docs/roadmap.md](docs/roadmap.md).
 
 ## Requirements
@@ -34,13 +34,13 @@ Other environments use the same playbooks: `make apply INVENTORY=inventory/<env>
 
 ## Layout
 
-| Path                | Purpose                                         |
-| ------------------- | ----------------------------------------------- |
-| `inventory/<env>/`  | Hosts, groups, and variables per environment    |
-| `playbooks/`        | Entry points, starting with `site.yml`          |
-| `roles/`            | One role per component                          |
-| `tests/`            | Scripts that assert behaviour on the lab VM     |
-| `docs/`             | Roadmap, ADRs, runbooks                         |
+| Path               | Purpose                                      |
+| ------------------ | -------------------------------------------- |
+| `inventory/<env>/` | Hosts, groups, and variables per environment |
+| `playbooks/`       | Entry points, starting with `site.yml`       |
+| `roles/`           | One role per component                       |
+| `tests/`           | Scripts that assert behaviour on the lab VM  |
+| `docs/`            | Roadmap, ADRs, runbooks                      |
 
 `stacks/`, `cli/`, `docker/`, and `dotfiles/` are v1. Each is deleted in the
 milestone that replaces it.

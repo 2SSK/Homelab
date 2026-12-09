@@ -1,15 +1,14 @@
 ---
-profile: basic
+profile: production
 
 exclude_paths:
  - .venv/
  - .git/
- - .github/
  - .ansible/
  - stacks/
  - cli/
  - docker/
- - dottfiles/
+ - dotfiles/
 
 offline: true
 
