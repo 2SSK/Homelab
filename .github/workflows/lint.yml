@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Install Ansible collections
+        run: uv run ansible-galaxy collection install -r collections/requirements.yml
+
       - name: Install ShellCheck
         run: |
           sudo apt-get update
