@@ -12,3 +12,5 @@ baseline_packages:
   - htop
   - jq
   - vim
+
+baseline_journald_system_max_use: 500M

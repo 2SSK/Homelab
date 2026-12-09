@@ -7,3 +7,6 @@
 
 - name: Configure MOTD
   ansible.builtin.import_tasks: motd.yml
+
+- name: Configure journald
+  ansible.builtin.import_tasks: journald.yml
