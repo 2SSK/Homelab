@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 set -euo pipefail
 
@@ -26,7 +26,7 @@ ssh "$VM" "cat ~/test.txt"
 echo ""
 
 echo -e "Reset the VM...\n"
-make reset VM="$VM"
+make -s reset VM="$VM"
 echo ""
 
 echo "Verify the reset..."

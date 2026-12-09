@@ -154,9 +154,9 @@ Total is about 31 weeks at 1–2 hours a day.
 
 - [x] M0.1 Tag `v1.0.0`, create and push `legacy/v1`
 - [x] M0.2 Disable the deploy and shellcheck workflows
-- [ ] M0.3 Switch the real server to `legacy/v1`
+- [x] M0.3 Switch the real server to `legacy/v1`
 - [x] M0.4 Add this roadmap. (vpslab was tried as a submodule, then replaced by the dev VM)
-- [ ] M0.5 Answer the open decisions at the bottom of this file
+- [x] M0.5 Answer the open decisions at the bottom of this file
 
 ### M1: Dev VM
 
@@ -205,11 +205,11 @@ passes locally and the Lint workflow is green on `main`.
 
 **Baseline**
 
-- [ ] M3.1 `group_vars/` for `all`, `monitoring`, `web`, `apps`. Nothing host-specific in roles
+- [x] M3.1 `group_vars/` for `all`, `monitoring`, `web`, `apps`. Nothing host-specific in roles
 - [ ] M3.2 `roles/baseline`: packages, timezone, admin user, journald persistent
       with size cap, NTP, and a break-glass console password from vault
-- [ ] M3.3 `playbooks/site.yml`, with `make apply` and `make check`
-- [ ] M3.4 `tests/idempotency.sh`: run twice, fail if the second run changed anything
+- [x] M3.3 `playbooks/site.yml`, with `make apply` and `make check`
+- [x] M3.4 `tests/idempotency.sh`: run twice, fail if the second run changed anything
 - [ ] M3.5 `roles/ssh_hardening`: drop-in config, `validate: sshd -t`, restart handler
 - [ ] M3.6 Lockout drill: break sshd, recover through
       `virsh -c qemu:///system console ansible-lab` with the break-glass password
