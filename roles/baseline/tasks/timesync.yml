@@ -1,0 +1,6 @@
+---
+- name: Enable and start systemd-timesyncd
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd
+    enabled: true
+    state: started

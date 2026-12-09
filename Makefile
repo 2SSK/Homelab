@@ -10,11 +10,12 @@ PLAYBOOK ?= playbooks/site.yml
 # =============================================================================
 help:
 	@echo "Available targets:"
-	@echo "  help   - Show this help"
-	@echo "  lint   - Run all linters"
-	@echo "  apply  - Apply Ansible Playbook"
-	@echo "  check  - Run Ansible in check mode with diff"
-	@echo "  reset  - Reset the $(VM)"
+	@printf "%-22s %s\n" "help" "Show this help"
+	@printf "%-22s %s\n" "lint" "Run all linters"
+	@printf "%-22s %s\n" "apply" "Apply Ansible playbook"
+	@printf "%-22s %s\n" "check" "Run Ansible in check mode with diff"
+	@printf "%-22s %s\n" "test-idempotency" "Test playbook idempotency"
+	@printf "%-22s %s\n" "reset" "Reset the $(VM)"
 
 # =============================================================================
 # Lint
@@ -33,6 +34,10 @@ apply:
 
 check:
 	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --check --diff
+
+test-idempotency:
+	@echo "Testing Idempotency..."
+	./tests/idempotency.sh $(PLAYBOOK)
 
 # =============================================================================
 # VMs Operations

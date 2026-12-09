@@ -10,3 +10,6 @@
 
 - name: Configure journald
   ansible.builtin.import_tasks: journald.yml
+
+- name: Configure time synchronization
+  ansible.builtin.import_tasks: timesync.yml
