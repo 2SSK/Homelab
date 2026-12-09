@@ -1,7 +1,7 @@
 ---
-- name: Ansible module ping
-  hosts: nodes
+- name: Configure homelab baseline
+  hosts: all
+  become: true
 
-  tasks:
-    - name: Test connectivity
-      ansible.builtin.ping:
+  roles:
+    - baseline

@@ -1,0 +1,5 @@
+---
+- name: Set system timezone
+  community.general.timezone:
+    name: "{{ baseline_timezone }}"
+  notify: Restart cron

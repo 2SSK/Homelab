@@ -1,0 +1,15 @@
+---
+- name: Find MOTD scripts
+  ansible.builtin.find:
+    paths: /etc/update-motd.d
+    file_type: file
+  register: baseline_motd_scripts
+
+- name: Disable unselected MOTD scripts
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "0644"
+  loop: "{{ baseline_motd_scripts.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when: item.path | basename not in baseline_motd_enabled_scripts

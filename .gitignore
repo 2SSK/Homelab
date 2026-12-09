@@ -32,4 +32,7 @@ stacks/observability/promtail/*.backup*
 *.db-wal
 *.log
 
+# Ansible dependencies
+collections/ansible_collections/
+.ansible/
 .venv/

@@ -5,6 +5,7 @@ ignore: |
   .venv/
   .git/
   .ansible/
+  collections/ansible_collections/
   stacks/
   cli/
   docker/
