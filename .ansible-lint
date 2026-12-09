@@ -1,0 +1,16 @@
+---
+profile: basic
+
+exclude_paths:
+ - .venv/
+ - .git/
+ - .github/
+ - .ansible/
+ - stacks/
+ - cli/
+ - docker/
+ - dottfiles/
+
+offline: true
+
+strict: true

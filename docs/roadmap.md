@@ -193,10 +193,10 @@ role creates the real admin user (M3.2). There is no separate bootstrap script.
       in `pyproject.toml`, exact versions in `uv.lock`. Everything runs through
       `uv run`. Other tools (promtool, collections) are added by the task that needs them
 - [x] M2.4 Makefile: `lint apply check reset`. `INVENTORY` defaults to `inventory/dev`
-- [ ] M2.5 CI `lint.yml` on every push to `main`: `uv sync --locked`, then `make lint`.
+- [x] M2.5 CI `lint.yml` on every push to `main`: `uv sync --locked`, then `make lint`.
       v1 paths (`stacks/`, `cli/`, `docker/`, `dotfiles/`) are excluded from
       yamllint and ansible-lint until they are deleted
-- [ ] M2.6 README: what v2 is, current status, quickstart
+- [x] M2.6 README: what v2 is, current status, quickstart
 
 Done when `make reset && make lint && make apply && make apply && make check`
 passes locally and the Lint workflow is green on `main`.
