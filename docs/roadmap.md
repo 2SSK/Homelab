@@ -183,16 +183,23 @@ role creates the real admin user (M3.2). There is no separate bootstrap script.
 
 ### M2: Cleanup and skeleton
 
-- [x] M2.1 Delete dead v1 paths: `osquery/`, `prometheus/archived/`, the
-      `.ssh-enhanced` promtail config, `cli/remove/`, the old workflows. Remove
-      tethering and networkd unless they are still needed.
-- [x] M2.2 Create the v2 layout: `ansible.cfg inventory/{dev,demo} playbooks roles tests docs/{adr,runbooks}`
-- [x] M2.3 Pin the toolchain: `ansible-core`, `ansible-lint`, `yamllint`, and a `requirements.yml` for collections
-- [ ] M2.4 Makefile: `lint reset apply check`. `INVENTORY` defaults to `inventory/dev`
-- [ ] M2.5 CI `lint.yml` on every push to `main`
+- [x] M2.1 Delete dead v1 paths: `prometheus/archived/`, the `.ssh-enhanced`
+      promtail config, the deploy and shellcheck workflows, networkd and tethering
+      (they stay on `legacy/v1`; if still needed they come back as a role)
+- [x] M2.2 Skeleton: `ansible.cfg` (inventory, roles path, pipelining) and
+      `playbooks/site.yml` with one ping play on `nodes`. Directories are added
+      with their first real file, never as empty placeholders
+- [x] M2.3 Pin the toolchain with uv: `ansible-core`, `ansible-lint`, `yamllint`
+      in `pyproject.toml`, exact versions in `uv.lock`. Everything runs through
+      `uv run`. Other tools (promtool, collections) are added by the task that needs them
+- [x] M2.4 Makefile: `lint apply check reset`. `INVENTORY` defaults to `inventory/dev`
+- [ ] M2.5 CI `lint.yml` on every push to `main`: `uv sync --locked`, then `make lint`.
+      v1 paths (`stacks/`, `cli/`, `docker/`, `dotfiles/`) are excluded from
+      yamllint and ansible-lint until they are deleted
 - [ ] M2.6 README: what v2 is, current status, quickstart
 
-Done when `make lint` is green locally and in CI.
+Done when `make reset && make lint && make apply && make apply && make check`
+passes locally and the Lint workflow is green on `main`.
 
 ### M3: Ansible baseline and safe operations
 
