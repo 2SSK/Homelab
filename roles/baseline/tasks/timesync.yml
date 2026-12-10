@@ -4,3 +4,13 @@
     name: systemd-timesyncd
     enabled: true
     state: started
+
+- name: Wait for system clock synchronization
+  ansible.builtin.command:
+    cmd: timedatectl show --property=NTPSynchronized --value
+  register: baseline_ntp_sync
+  changed_when: false
+  check_mode: false
+  until: baseline_ntp_sync.stdout == "yes"
+  retries: 12
+  delay: 5
