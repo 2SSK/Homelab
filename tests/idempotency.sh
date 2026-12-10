@@ -15,9 +15,11 @@ make -s apply PLAYBOOK="$PLAYBOOK"
 
 echo -e "Checking idempotency...\n"
 
-output=$(make -s check PLAYBOOK="$PLAYBOOK" 2>&1)
-if grep -qE 'changed=[1-9]' <<<"$output"; then
-	echo "FAIL: Playbook is not idempotent."
+output=$(make -s apply PLAYBOOK="$PLAYBOOK" 2>&1) || status=$?
+
+if [[ ${status:-0} -ne 0 ]] || grep -qE 'changed=[1-9]|failed=[1-9]|unreachable=[1-9]' <<<"$output"; then
+	echo "FAIL: Playbook failed or was not idempotent."
+	echo "$output"
 	exit 1
 fi
 
