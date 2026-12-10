@@ -3,7 +3,7 @@ VM ?= ansible-lab
 INVENTORY ?= inventory/dev
 PLAYBOOK ?= playbooks/site.yml
 
-.PHONY: help lint apply check reset
+.PHONY: help deps lint apply check test-idempotency reset
 
 # =============================================================================
 # Help
@@ -11,6 +11,7 @@ PLAYBOOK ?= playbooks/site.yml
 help:
 	@echo "Available targets:"
 	@printf "%-22s %s\n" "help" "Show this help"
+	@printf "%-22s %s\n" "deps" "Install dependencies"
 	@printf "%-22s %s\n" "lint" "Run all linters"
 	@printf "%-22s %s\n" "apply" "Apply Ansible playbook"
 	@printf "%-22s %s\n" "check" "Run Ansible in check mode with diff"
@@ -20,6 +21,9 @@ help:
 # =============================================================================
 # Lint
 # =============================================================================
+deps:
+	uv sync --locked
+	uv run ansible-galaxy collection install -r collections/requirements.yml
 
 lint:
 	uv run yamllint .
