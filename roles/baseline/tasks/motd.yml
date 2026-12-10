@@ -2,7 +2,7 @@
 - name: Find MOTD scripts
   ansible.builtin.find:
     paths: /etc/update-motd.d
-    file_type: file
+    file_type: any
   register: baseline_motd_scripts
 
 - name: Disable unselected MOTD scripts

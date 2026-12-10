@@ -2,6 +2,7 @@
 baseline_timezone: UTC
 
 baseline_motd_enabled_scripts:
+  - 50-landscape-sysinfo
   - 95-hwe-eol
   - 97-overlayroot
   - 98-fsck-at-reboot

@@ -1,6 +1,6 @@
 ---
 - name: Configure homelab baseline
-  hosts: all
+  hosts: nodes
   become: true
 
   roles:
