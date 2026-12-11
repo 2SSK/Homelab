@@ -1,9 +1,12 @@
 VM ?= ansible-lab
 
-INVENTORY ?= inventory/dev
+ENV ?= dev
+INVENTORY ?= inventory/$(ENV)
 PLAYBOOK ?= playbooks/site.yml
+VAULT_ID := $(ENV)@$(HOME)/.config/homelab/vault-$(ENV).pass
+VAULT_FILE := $(INVENTORY)/group_vars/all/vault.yml
 
-.PHONY: help deps lint apply check test-idempotency reset
+.PHONY: help deps lint apply check vault-edit test-idempotency reset
 
 # =============================================================================
 # Help
@@ -15,6 +18,7 @@ help:
 	@printf "%-22s %s\n" "lint" "Run all linters"
 	@printf "%-22s %s\n" "apply" "Apply Ansible playbook"
 	@printf "%-22s %s\n" "check" "Run Ansible in check mode with diff"
+	@printf "%-22s %s\n" "vault-edit" "Edit encrypted environment secrets"
 	@printf "%-22s %s\n" "test-idempotency" "Test playbook idempotency"
 	@printf "%-22s %s\n" "reset" "Reset the $(VM)"
 
@@ -33,15 +37,18 @@ lint:
 # =============================================================================
 # Ansible
 # =============================================================================
+vault-edit:
+	uv run ansible-vault edit --vault-id $(VAULT_ID) $(VAULT_FILE)
+
 apply:
-	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK)
+	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --vault-id $(VAULT_ID)
 
 check:
-	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --check --diff
+	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --check --diff --vault-id $(VAULT_ID)
 
 test-idempotency:
 	@echo "Testing Idempotency..."
-	./tests/idempotency.sh $(PLAYBOOK)
+	./tests/idempotency.sh $(PLAYBOOK) $(VAULT_ID)
 
 # =============================================================================
 # VMs Operations

@@ -10,7 +10,7 @@ ignore: |
   cli/
   docker/
   dotfiles/
-
+  inventory/**/vault.yml
 
 rules:
   truthy:
