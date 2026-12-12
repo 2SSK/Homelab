@@ -7,11 +7,11 @@ and every SSH-based tool fail.
 
 Seen in order during the drill. The failure gets worse as systemd gives up:
 
-| Time after restart | Client sees                                                      | Meaning                                           |
-| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------- |
-| first seconds      | Connection works                                                 | A connection that was already being set up        |
-| ~5s                | `kex_exchange_identification: read: Connection reset by peer`    | `ssh.socket` accepts, `ssh.service` fails to start |
-| ~10s and later     | `connect to host ... port 22: Connection refused`                | `ssh.socket` hit its start limit and stopped listening |
+| Time after restart | Client sees                                                   | Meaning                                                |
+| ------------------ | ------------------------------------------------------------- | ------------------------------------------------------ |
+| first seconds      | Connection works                                              | A connection that was already being set up             |
+| ~5s                | `kex_exchange_identification: read: Connection reset by peer` | `ssh.socket` accepts, `ssh.service` fails to start     |
+| ~10s and later     | `connect to host ... port 22: Connection refused`             | `ssh.socket` hit its start limit and stopped listening |
 
 `ping` and other services still work. Only port 22 is affected.
 
@@ -21,17 +21,16 @@ Seen in order during the drill. The failure gets worse as systemd gives up:
 2. A firewall rule that drops port 22 (M3.7 onward)
 3. A missing or wrong `authorized_keys` for the admin user (the error is then
    `Permission denied (publickey)`, not a refused connection)
-4. fail2ban banned your IP (the connection times out or is refused from one
-   client only). Check with `sudo fail2ban-client status sshd`
+4. fail2ban banned your client IP after repeated failed logins. From another host or the console, `sudo fail2ban-client status sshd` lists banned IPs; `sudo fail2ban-client set sshd unbanip <ip>` clears one.
 
 ## Get in: out-of-band console
 
 SSH is the broken thing, so don't use it. Use the console, which needs a local password.
 
-| Environment | Console                                                    |
-| ----------- | ---------------------------------------------------------- |
+| Environment | Console                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------- |
 | dev         | `virsh -c qemu:///system console ansible-lab`, Enter to get a prompt, `Ctrl+]` to leave |
-| prod        | The VPS provider's web or serial console                   |
+| prod        | The VPS provider's web or serial console                                                |
 
 Log in as the admin user (`baseline_admin_user`) with the break-glass password
 from the password manager. The vault holds only its hash.
@@ -85,9 +84,9 @@ make apply                                        # converges, sshd file back to
 
 ## Drill log
 
-| Date       | Environment | Cause injected                                      | Lockout confirmed | Recovered | MTTR    |
-| ---------- | ----------- | --------------------------------------------------- | ----------------- | --------- | ------- |
-| 2026-12-12 | dev         | Typo in `00-ansible-hardening.conf`, `restart ssh`  | 08:50:21 UTC      | `make reset` | n/a  |
+| Date       | Environment | Cause injected                                     | Lockout confirmed | Recovered    | MTTR |
+| ---------- | ----------- | -------------------------------------------------- | ----------------- | ------------ | ---- |
+| 2026-12-12 | dev         | Typo in `00-ansible-hardening.conf`, `restart ssh` | 08:50:21 UTC      | `make reset` | n/a  |
 
 2026-12-12: the lockout and its symptoms were confirmed, and the console showed a
 login prompt. The break-glass login and the fix steps were **not** performed; the

@@ -15,3 +15,6 @@ ssh_hardening_fail2ban_enabled: true
 ssh_hardening_fail2ban_maxretry: 5
 ssh_hardening_fail2ban_findtime: 10m
 ssh_hardening_fail2ban_bantime: 1h
+ssh_hardening_fail2ban_ignoreip:
+  - 127.0.0.1/8
+  - ::1

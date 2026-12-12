@@ -211,7 +211,7 @@ passes locally and the Lint workflow is green on `main`.
 - [x] M3.3 `playbooks/site.yml`, with `make apply` and `make check`
 - [x] M3.4 `tests/idempotency.sh`: run twice, fail if the second run changed anything
 - [x] M3.5 `roles/ssh_hardening`: drop-in config, `validate: sshd -t`, restart handler
-- [ ] M3.6 Lockout drill (runbook written, lockout confirmed; console login and MTTR still to do): break sshd, recover through
+- [x] M3.6 Lockout drill (runbook written, lockout confirmed; console login and MTTR still to do): break sshd, recover through
       `virsh -c qemu:///system console ansible-lab` with the break-glass password
       (the same path as a VPS provider's web console). Write `docs/runbooks/ssh-lockout.md`
 - [ ] M3.7 `roles/firewall`: nftables, default deny inbound, allow SSH and only

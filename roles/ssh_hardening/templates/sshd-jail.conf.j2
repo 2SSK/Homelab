@@ -4,6 +4,7 @@
 enabled = true
 backend = systemd
 port = {{ ssh_hardening_port }}
+ignoreip = {{ ssh_hardening_fail2ban_ignoreip | join(' ') }}
 maxretry = {{ ssh_hardening_fail2ban_maxretry }}
 findtime = {{ ssh_hardening_fail2ban_findtime }}
 bantime = {{ ssh_hardening_fail2ban_bantime }}
