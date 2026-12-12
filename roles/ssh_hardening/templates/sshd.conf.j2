@@ -1,0 +1,14 @@
+# Managed by Ansible. Do not edit manually.
+
+Port {{ ssh_hardening_port }}
+PermitRootLogin {{ ssh_hardening_permit_root_login }}
+PasswordAuthentication {{ ssh_hardening_password_authentication }}
+KbdInteractiveAuthentication {{ ssh_hardening_kbd_interactive_authentication }}
+PubkeyAuthentication {{ ssh_hardening_pubkey_authentication }}
+PermitEmptyPasswords no
+
+MaxAuthTries {{ ssh_hardening_max_auth_tries }}
+LoginGraceTime {{ ssh_hardening_login_grace_time }}
+
+X11Forwarding no
+AllowUsers {{ ssh_hardening_allowed_users | join(' ') }}

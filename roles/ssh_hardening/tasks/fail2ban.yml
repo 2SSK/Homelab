@@ -1,0 +1,31 @@
+---
+- name: Install Fail2ban
+  become: true
+  ansible.builtin.apt:
+    name:
+      - fail2ban
+      - python3-systemd
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: "{{ apt_lock_timeout }}"
+  when: ssh_hardening_fail2ban_enabled
+
+- name: Configure SSH jail
+  become: true
+  ansible.builtin.template:
+    src: sshd-jail.conf.j2
+    dest: /etc/fail2ban/jail.d/sshd.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Fail2ban
+  when: ssh_hardening_fail2ban_enabled
+
+- name: Enable and start Fail2ban
+  become: true
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+  when: ssh_hardening_fail2ban_enabled

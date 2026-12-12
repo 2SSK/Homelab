@@ -1,0 +1,12 @@
+---
+- name: Reload SSH
+  become: true
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+
+- name: Restart Fail2ban
+  become: true
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted

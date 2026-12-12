@@ -1,0 +1,17 @@
+---
+# SSH
+ssh_hardening_port: 22
+ssh_hardening_permit_root_login: "no"
+ssh_hardening_password_authentication: "no"
+ssh_hardening_kbd_interactive_authentication: "no"
+ssh_hardening_pubkey_authentication: "yes"
+ssh_hardening_max_auth_tries: 3
+ssh_hardening_login_grace_time: 30
+ssh_hardening_allowed_users:
+  - "{{ baseline_admin_user }}"
+
+# Fail2ban
+ssh_hardening_fail2ban_enabled: true
+ssh_hardening_fail2ban_maxretry: 5
+ssh_hardening_fail2ban_findtime: 10m
+ssh_hardening_fail2ban_bantime: 1h

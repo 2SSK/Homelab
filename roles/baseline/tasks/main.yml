@@ -16,4 +16,3 @@
 
 - name: Configure admin user
   ansible.builtin.import_tasks: user.yml
-
