@@ -206,7 +206,7 @@ passes locally and the Lint workflow is green on `main`.
 **Baseline**
 
 - [x] M3.1 `group_vars/` for `all`, `monitoring`, `web`, `apps`. Nothing host-specific in roles
-- [ ] M3.2 `roles/baseline`: packages, timezone, admin user, journald persistent
+- [x] M3.2 `roles/baseline`: packages, timezone, admin user, journald persistent
       with size cap, NTP, and a break-glass console password from vault
 - [x] M3.3 `playbooks/site.yml`, with `make apply` and `make check`
 - [x] M3.4 `tests/idempotency.sh`: run twice, fail if the second run changed anything

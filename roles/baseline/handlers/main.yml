@@ -8,3 +8,10 @@
   ansible.builtin.systemd_service:
     name: systemd-journald
     state: restarted
+
+- name: Reload SSH
+  become: true
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
+

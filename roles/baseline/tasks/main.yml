@@ -13,3 +13,7 @@
 
 - name: Configure time synchronization
   ansible.builtin.import_tasks: timesync.yml
+
+- name: Configure admin user
+  ansible.builtin.import_tasks: user.yml
+

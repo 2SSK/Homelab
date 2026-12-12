@@ -1,0 +1,33 @@
+---
+- name: Ensure admin user exists
+  become: true
+  ansible.builtin.user:
+    name: "{{ baseline_admin_user }}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Configure admin SSH public key
+  become: true
+  ansible.posix.authorized_key:
+    user: "{{ baseline_admin_user }}"
+    key: "{{ lookup('file', baseline_admin_ssh_public_key) }}"
+    state: present
+    manage_dir: true
+
+- name: Configure admin sudo privileges
+  become: true
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ baseline_admin_user }}"
+    content: "{{ baseline_admin_user }} ALL=(ALL:ALL) NOPASSWD: ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+
+- name: Configure admin break-glass passwd
+  become: true
+  ansible.builtin.user:
+    name: "{{ baseline_admin_user }}"
+    password: "{{ baseline_admin_password_hash }}"
+    update_password: always
