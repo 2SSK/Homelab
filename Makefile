@@ -1,4 +1,5 @@
 VM ?= ansible-lab
+VM_IP ?= 192.168.122.208
 
 ENV ?= dev
 INVENTORY ?= inventory/$(ENV)
@@ -6,7 +7,7 @@ PLAYBOOK ?= playbooks/site.yml
 VAULT_ID := $(ENV)@$(HOME)/.config/homelab/vault-$(ENV).pass
 VAULT_FILE := $(INVENTORY)/group_vars/all/vault.yml
 
-.PHONY: help deps lint apply check vault-edit test-idempotency reset
+.PHONY: help deps lint apply check vault-edit test-idempotency test-firewall reset
 
 # =============================================================================
 # Help
@@ -20,6 +21,7 @@ help:
 	@printf "%-22s %s\n" "check" "Run Ansible in check mode with diff"
 	@printf "%-22s %s\n" "vault-edit" "Edit encrypted environment secrets"
 	@printf "%-22s %s\n" "test-idempotency" "Test playbook idempotency"
+	@printf "%-22s %s\n" "test-firewall" "Test vm firewall"
 	@printf "%-22s %s\n" "reset" "Reset the $(VM)"
 
 # =============================================================================
@@ -53,6 +55,10 @@ test-idempotency:
 # =============================================================================
 # VMs Operations
 # =============================================================================
+test-firewall:
+	@echo "Testing firewall..."
+	./tests/firewall.sh $(VM_IP)
+
 reset:
 	@echo "Stopping VM..."
 	vm stop $(VM)
