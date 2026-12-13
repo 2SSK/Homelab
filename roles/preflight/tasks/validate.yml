@@ -5,8 +5,6 @@
       - ansible_facts.distribution == "Ubuntu"
       - ansible_facts.distribution_version == "24.04"
     fail_msg: "Target must run Ubuntu 24.04."
-  changed_when: false
-  check_mode: false
 
 - name: Validate free disk space
   ansible.builtin.assert:
@@ -19,8 +17,6 @@
     fail_msg: >-
       Root filesystem must have at least
       {{ preflight_min_disk_mb }} MiB free.
-  changed_when: false
-  check_mode: false
 
 - name: Validate free memory
   ansible.builtin.assert:
@@ -29,5 +25,3 @@
     fail_msg: >-
       System must have at least
       {{ preflight_min_memory_mb }} MiB of free memory.
-  changed_when: false
-  check_mode: false

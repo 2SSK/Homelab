@@ -1,5 +1,6 @@
 ---
+# Always reload nftables, never restart it.
 - name: Apply nftables ruleset
-  ansible.builtin.command:
-    cmd: nft -f {{ firewall_ruleset_path }}
-  changed_when: true
+  ansible.builtin.systemd_service:
+    name: nftables
+    state: reloaded
