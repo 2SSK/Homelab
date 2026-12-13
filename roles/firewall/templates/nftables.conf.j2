@@ -1,0 +1,17 @@
+#!/usr/sbin/nft -f
+
+destroy table inet homelab
+
+table inet homelab {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iifname "lo" accept
+        ct state established,related accept
+
+        ip protocol icmp accept
+        meta l4proto ipv6-icmp accept
+
+        tcp dport {{ firewall_ssh_port }} accept
+    }
+}

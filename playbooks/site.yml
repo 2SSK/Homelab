@@ -7,3 +7,4 @@
     - preflight
     - baseline
     - ssh_hardening
+    - firewall
