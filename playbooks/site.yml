@@ -4,5 +4,6 @@
   become: true
 
   roles:
+    - preflight
     - baseline
     - ssh_hardening

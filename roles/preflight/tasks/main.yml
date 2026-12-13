@@ -1,0 +1,6 @@
+---
+- name: Validate System
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Clock Synchronization
+  ansible.builtin.import_tasks: timesync.yml

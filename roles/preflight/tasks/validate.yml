@@ -1,0 +1,33 @@
+---
+- name: Validate operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.distribution == "Ubuntu"
+      - ansible_facts.distribution_version == "24.04"
+    fail_msg: "Target must run Ubuntu 24.04."
+  changed_when: false
+  check_mode: false
+
+- name: Validate free disk space
+  ansible.builtin.assert:
+    that:
+      - >-
+        (ansible_facts.mounts)
+        | selectattr('mount', 'equalto', '/')
+        | map(attribute='size_available')
+        | first | default(0) >= preflight_min_disk_mb * 1024 * 1024
+    fail_msg: >-
+      Root filesystem must have at least
+      {{ preflight_min_disk_mb }} MiB free.
+  changed_when: false
+  check_mode: false
+
+- name: Validate free memory
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.memory_mb.nocache.free >= preflight_min_memory_mb
+    fail_msg: >-
+      System must have at least
+      {{ preflight_min_memory_mb }} MiB of free memory.
+  changed_when: false
+  check_mode: false

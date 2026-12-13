@@ -1,0 +1,3 @@
+---
+preflight_min_disk_mb: 2048
+preflight_min_memory_mb: 256
