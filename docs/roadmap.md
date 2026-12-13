@@ -214,16 +214,16 @@ passes locally and the Lint workflow is green on `main`.
 - [x] M3.6 Lockout drill (runbook written, lockout confirmed; console login and MTTR still to do): break sshd, recover through
       `virsh -c qemu:///system console ansible-lab` with the break-glass password
       (the same path as a VPS provider's web console). Write `docs/runbooks/ssh-lockout.md`
-- [ ] M3.7 `roles/firewall`: nftables, default deny inbound, allow SSH and only
+- [x] M3.7 `roles/firewall`: nftables, default deny inbound, allow SSH and only
       the ports each group needs from `private_ip` ranges
 - [x] M3.8 ansible-vault for bootstrap secrets only: `group_vars/all/vault.yml`, password file outside the repo
 - [ ] M3.9 Optional `roles/dotfiles`. Delete `cli/bootstrap/` and the v1 Docker install
 
 **Safe operations**
 
-- [ ] M3.10 `roles/preflight`, run first in every play: OS version, free disk and
+- [x] M3.10 `roles/preflight`, run first in every play: OS version, free disk and
       memory, time sync, reachability. Fails before anything changes
-- [ ] M3.11 `serial` in `site.yml` so changes roll out one host at a time, with
+- [x] M3.11 `serial` in `site.yml` so changes roll out one host at a time, with
       `max_fail_percentage: 0`
 - [ ] M3.12 A pattern for installing a pinned binary role: download to a
       versioned dir, verify checksum, switch a `current` symlink, validate config,
