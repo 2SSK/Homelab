@@ -1,5 +1,5 @@
 VM ?= ansible-lab
-VM_IP ?= 192.168.122.208
+VM_IP ?= 
 
 ENV ?= dev
 INVENTORY ?= inventory/$(ENV)
@@ -52,13 +52,13 @@ test-idempotency:
 	@echo "Testing Idempotency..."
 	./tests/idempotency.sh $(PLAYBOOK) $(VAULT_ID)
 
+test-firewall:
+	@echo "Testing firewall..."
+	./tests/firewall.sh $(or $(VM_IP),$(shell uv run ansible-inventory -i $(INVENTORY) --host $(VM) --vault-id $(VAULT_ID) | jq -r .ansible_host))
+
 # =============================================================================
 # VMs Operations
 # =============================================================================
-test-firewall:
-	@echo "Testing firewall..."
-	./tests/firewall.sh $(VM_IP)
-
 reset:
 	@echo "Stopping VM..."
 	vm stop $(VM)
