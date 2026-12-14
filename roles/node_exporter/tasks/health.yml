@@ -1,0 +1,12 @@
+---
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Node Exporter
+  ansible.builtin.uri:
+    url: "http://{{ private_ip }}:{{ node_exporter_port }}/metrics"
+    status_code: 200
+  register: node_exporter_health
+  until: node_exporter_health.status == 200
+  retries: 10
+  delay: 3

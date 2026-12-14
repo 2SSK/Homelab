@@ -1,0 +1,19 @@
+---
+node_exporter_version: "1.13.1"
+node_exporter_sha256: >-
+  5c00c5234f1ee45900b25539a5a0ab82146a098c15c16a4ec3bc855b597a6477
+
+node_exporter_arch: "amd64"
+node_exporter_port: 9100
+node_exporter_user: node_exporter
+node_exporter_group: node_exporter
+
+node_exporter_base_dir: /opt/node_exporter
+node_exporter_download_dir: "{{ node_exporter_base_dir }}/downloads"
+node_exporter_version_dir: >-
+  {{ node_exporter_base_dir }}/{{ node_exporter_version }}
+node_exporter_current: "{{ node_exporter_base_dir }}/current"
+node_exporter_textfile_dir: /var/lib/node_exporter/textfile
+node_exporter_archive: >-
+  node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_arch
+  }}.tar.gz

@@ -10,3 +10,4 @@
     - baseline
     - ssh_hardening
     - firewall
+    - node_exporter

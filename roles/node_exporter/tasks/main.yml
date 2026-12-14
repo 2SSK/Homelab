@@ -1,0 +1,9 @@
+---
+- name: Install Node Exporter
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure Node Exporter
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Check Node Exporter health
+  ansible.builtin.import_tasks: health.yml
