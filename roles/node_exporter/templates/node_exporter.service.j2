@@ -24,7 +24,6 @@ ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectKernelLogs=true
 ProtectControlGroups=true
-ProtectClock=true
 ProtectHostname=true
 ProtectProc=invisible
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
@@ -35,7 +34,6 @@ RemoveIPC=true
 LockPersonality=true
 MemoryDenyWriteExecute=true
 CapabilityBoundingSet=
-DeviceAllow=char-rtc r
 SystemCallFilter=~@cpu-emulation @debug @module @mount @obsolete @raw-io @reboot @swap
 SystemCallArchitectures=native
 
