@@ -13,5 +13,10 @@ table inet homelab {
         meta l4proto ipv6-icmp accept
 
         tcp dport {{ firewall_ssh_port }} accept
+{% set monitoring_ips = groups['monitoring'] | default([]) | map('extract', hostvars, 'private_ip') | select('defined') | unique | list %}
+{% if monitoring_ips %}
+
+        ip saddr { {{ monitoring_ips | join(', ') }} } tcp dport {{ firewall_node_exporter_port }} accept
+{% endif %}
     }
 }

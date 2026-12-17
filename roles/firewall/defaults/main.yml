@@ -1,3 +1,4 @@
 ---
 firewall_ssh_port: "{{ ssh_hardening_port }}"
 firewall_ruleset_path: /etc/nftables.conf
+firewall_node_exporter_port: 9100

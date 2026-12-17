@@ -34,7 +34,7 @@ deps:
 lint:
 	uv run yamllint .
 	uv run ansible-lint
-	shellcheck tests/*.sh
+	uv run shellcheck tests/*.sh
 
 # =============================================================================
 # Ansible

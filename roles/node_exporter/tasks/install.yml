@@ -1,6 +1,5 @@
 ---
 - name: Create Node Exporter system user
-  become: true
   ansible.builtin.user:
     name: "{{ node_exporter_user }}"
     system: true
@@ -9,7 +8,6 @@
     shell: /usr/sbin/nologin
 
 - name: Create Node Exporter directories
-  become: true
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: directory
@@ -35,7 +33,6 @@
       mode: "0750"
 
 - name: Download Node Exporter
-  become: true
   ansible.builtin.get_url:
     url: >-
       https://github.com/prometheus/node_exporter/releases/download/v{{
@@ -45,7 +42,6 @@
     mode: "0644"
 
 - name: Extract Node Exporter
-  become: true
   ansible.builtin.unarchive:
     src: "{{ node_exporter_download_dir }}/{{ node_exporter_archive }}"
     dest: "{{ node_exporter_version_dir }}"
@@ -55,7 +51,6 @@
     creates: "{{ node_exporter_version_dir }}/node_exporter"
 
 - name: Point current to selected version
-  become: true
   ansible.builtin.file:
     src: "{{ node_exporter_version_dir }}"
     dest: "{{ node_exporter_current }}"
