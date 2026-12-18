@@ -10,7 +10,7 @@ VAULT_FILE := $(INVENTORY)/group_vars/all/vault.yml
 .PHONY: help deps lint apply patch check vault-edit test-idempotency test-firewall reset
 
 help: ## Show this help
-	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {printf "%-22s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-z]+:.*## / { printf "  %-8s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 deps: ## Install dependencies
 	uv sync --locked
