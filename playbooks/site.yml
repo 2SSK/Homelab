@@ -1,22 +1,7 @@
 ---
-- name: Configure homelab baseline
-  hosts: nodes
-  become: true
-  serial: 1
-  max_fail_percentage: 0
+# Entry point: converges everything. Each imported playbook also runs alone.
+- name: Base configuration for every node
+  ansible.builtin.import_playbook: base.yml
 
-  roles:
-    - preflight
-    - baseline
-    - ssh_hardening
-    - firewall
-    - node_exporter
-
-- name: Configure monitoring server
-  hosts: monitoring
-  become: true
-  serial: 1
-  max_fail_percentage: 0
-
-  roles:
-    - prometheus
+- name: Monitoring stack
+  ansible.builtin.import_playbook: monitoring.yml

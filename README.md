@@ -34,12 +34,12 @@ Other environments use the same playbooks: `make apply INVENTORY=inventory/<env>
 
 ## Layout
 
-| Path               | Purpose                                      |
-| ------------------ | -------------------------------------------- |
-| `inventory/<env>/` | Hosts, groups, and variables per environment |
-| `playbooks/`       | Entry points, starting with `site.yml`       |
-| `roles/`           | One role per component                       |
-| `tests/`           | Scripts that assert behaviour on the lab VM  |
+| Path               | Purpose                                            |
+| ------------------ | -------------------------------------------------- |
+| `inventory/<env>/` | Hosts, groups, and variables per environment       |
+| `playbooks/`       | `site.yml` imports `base.yml` and `monitoring.yml` |
+| `roles/`           | One role per component                             |
+| `tests/`           | Scripts that assert behaviour on the lab VM        |
 | `docs/`            | Roadmap, ADRs, runbooks                      |
 
 `stacks/`, `cli/`, `docker/`, and `dotfiles/` are v1. Each is deleted in the

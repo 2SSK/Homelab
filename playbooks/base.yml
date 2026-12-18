@@ -1,0 +1,13 @@
+---
+- name: Configure base for every node
+  hosts: nodes
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  roles:
+    - preflight
+    - baseline
+    - ssh_hardening
+    - firewall
+    - node_exporter
