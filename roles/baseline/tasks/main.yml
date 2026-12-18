@@ -2,6 +2,9 @@
 - name: Install packages
   ansible.builtin.import_tasks: packages.yml
 
+- name: Configure unattended upgrades
+  ansible.builtin.import_tasks: unattended-upgrades.yml
+
 - name: Configure timezone
   ansible.builtin.import_tasks: timezone.yml
 
