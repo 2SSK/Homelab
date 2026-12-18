@@ -1,6 +1,6 @@
 # 0001. Healthcheck Strategies for Minimal Container Images
 
-**Status:** Accepted  
+**Status:** Superseded by [ADR 0003](0003-observability-architecture.md) (v2 runs no containers)  
 **Date:** 2026-01-24  
 **Decision Makers:** Infrastructure Team  
 **Tags:** docker, healthchecks, observability, containers, reliability

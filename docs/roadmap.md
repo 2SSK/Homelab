@@ -237,9 +237,9 @@ Done when `make reset && make apply && make test-idempotency && make check` is a
 
 ### M4: Observability core (requirements 1 and 2)
 
-- [ ] M4.1 ADR covering the data flow, native install, retention and disk budget,
+- [x] M4.1 ADR covering the data flow, native install, retention and disk budget,
       why Alloy, why Alertmanager, why node_exporter stays separate from Alloy
-- [ ] M4.2 `roles/node_exporter` on all nodes, listening on `private_ip`, with the
+- [x] M4.2 `roles/node_exporter` on all nodes, listening on `private_ip`, with the
       textfile directory and the systemd collector enabled
 - [ ] M4.3 `roles/prometheus` on `monitoring`. Scrape targets generated from the
       inventory (`groups['nodes']`). Retention by time and size
@@ -480,8 +480,9 @@ v2 is done when all of these pass on VMs and on the real server.
 
 1. **Ubuntu version:** 24.04 LTS for now (the dev VM). Move to 26.04 only if the
    real server moves. Dev, demo, and prod must all run the same release.
-2. **Alert receiver and heartbeat:** email, Telegram, or ntfy, plus an external
-   heartbeat service (e.g. healthchecks.io).
+2. **Alert receiver and heartbeat:** decided: email over Gmail SMTP (app password
+   in the vault), plus healthchecks.io as the external heartbeat for `Watchdog`.
+   See [ADR 0003](adr/0003-observability-architecture.md).
 3. **Off-host backup target:** a cloud bucket (S3-compatible) or another machine.
 4. **Own roles or collections:** write roles yourself (learning), or use
    `prometheus.prometheus` and `grafana.grafana` (maintained). A middle path is

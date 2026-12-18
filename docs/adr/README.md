@@ -61,8 +61,9 @@ ADRs are numbered sequentially starting from 0001. Use four digits with leading 
 
 | Number | Title | Status | Date |
 |--------|-------|--------|------|
-| [0001](0001-healthcheck-strategies.md) | Healthcheck Strategies for Minimal Container Images | Accepted | 2026-01-24 |
+| [0001](0001-healthcheck-strategies.md) | Healthcheck Strategies for Minimal Container Images | Superseded by 0003 | 2026-01-24 |
 | [0002](0002-datasource-uid-stability.md) | Grafana Datasource UID Stability | Accepted | 2026-01-24 |
+| [0003](0003-observability-architecture.md) | Observability architecture (v2) | Accepted | 2026-12-18 |
 
 ## Resources
 
