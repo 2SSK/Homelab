@@ -1,0 +1,52 @@
+---
+- name: Patch homelab nodes
+  hosts: nodes
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  pre_tasks:
+    - name: Run preflight checks
+      ansible.builtin.include_role:
+        name: preflight
+
+  tasks:
+    - name: Upgrade installed packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        lock_timeout: "{{ apt_lock_timeout }}"
+
+    - name: Check whether a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: patch_reboot_required
+
+    - name: Reboot when required
+      ansible.builtin.reboot:
+        reboot_timeout: 300
+      when: patch_reboot_required.stat.exists
+
+    - name: Verify required services are active
+      ansible.builtin.command:
+        argv:
+          - systemctl
+          - is-active
+          - "{{ item }}"
+      loop:
+        - ssh.socket
+        - nftables
+        - fail2ban
+        - node_exporter
+      changed_when: false
+
+    - name: Verify Node Exporter metrics endpoint
+      ansible.builtin.uri:
+        url: http://{{ ansible_host }}:9100/metrics
+        method: GET
+        status_code: 200
+      register: patch_metrics
+      until: patch_metrics.status | default(0) == 200
+      retries: 10
+      delay: 5
+      changed_when: false

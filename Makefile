@@ -7,62 +7,41 @@ PLAYBOOK ?= playbooks/site.yml
 VAULT_ID := $(ENV)@$(HOME)/.config/homelab/vault-$(ENV).pass
 VAULT_FILE := $(INVENTORY)/group_vars/all/vault.yml
 
-.PHONY: help deps lint apply check vault-edit test-idempotency test-firewall reset
+.PHONY: help deps lint apply patch check vault-edit test-idempotency test-firewall reset
 
-# =============================================================================
-# Help
-# =============================================================================
-help:
-	@echo "Available targets:"
-	@printf "%-22s %s\n" "help" "Show this help"
-	@printf "%-22s %s\n" "deps" "Install dependencies"
-	@printf "%-22s %s\n" "lint" "Run all linters"
-	@printf "%-22s %s\n" "apply" "Apply Ansible playbook"
-	@printf "%-22s %s\n" "check" "Run Ansible in check mode with diff"
-	@printf "%-22s %s\n" "vault-edit" "Edit encrypted environment secrets"
-	@printf "%-22s %s\n" "test-idempotency" "Test playbook idempotency"
-	@printf "%-22s %s\n" "test-firewall" "Test vm firewall"
-	@printf "%-22s %s\n" "reset" "Reset the $(VM)"
+help: ## Show this help
+	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {printf "%-22s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-# =============================================================================
-# Lint
-# =============================================================================
-deps:
+deps: ## Install dependencies
 	uv sync --locked
 	uv run ansible-galaxy collection install -r collections/requirements.yml
 
-lint:
+lint: ## Run all linters
 	uv run yamllint .
 	uv run ansible-lint
 	uv run shellcheck tests/*.sh
 
-# =============================================================================
-# Ansible
-# =============================================================================
-vault-edit:
-	uv run ansible-vault edit --vault-id $(VAULT_ID) $(VAULT_FILE)
-
-apply:
+apply: ## Apply Ansible playbook
 	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --vault-id $(VAULT_ID)
 
-check:
+patch: ## Run rolling OS patching
+	uv run ansible-playbook -i $(INVENTORY) playbooks/patch.yml --vault-id $(VAULT_ID)
+
+check: ## Run Ansible in check mode with diff
 	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --check --diff --vault-id $(VAULT_ID)
 
-test-idempotency:
-	@echo "Testing Idempotency..."
+vault-edit: ## Edit encrypted environment secrets
+	uv run ansible-vault edit --vault-id $(VAULT_ID) $(VAULT_FILE)
+
+test-idempotency: ## Test playbook idempotency
 	./tests/idempotency.sh $(PLAYBOOK) $(VAULT_ID)
 
-test-firewall:
-	@echo "Testing firewall..."
+test-firewall: ## Test VM firewall
 	./tests/firewall.sh $(or $(VM_IP),$(shell uv run ansible-inventory -i $(INVENTORY) --host $(VM) --vault-id $(VAULT_ID) | jq -r .ansible_host))
 
-# =============================================================================
-# VMs Operations
-# =============================================================================
-reset:
+reset: ## Reset the $(VM)
 	@echo "Stopping VM..."
 	vm stop $(VM)
-	@echo ""
 	@echo "Reverting snapshot..."
 	vm revert $(VM) fresh
 	@echo "Starting VM..."
