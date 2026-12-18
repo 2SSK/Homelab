@@ -37,7 +37,8 @@ test-idempotency: ## Test playbook idempotency
 	./tests/idempotency.sh $(PLAYBOOK) $(VAULT_ID)
 
 test-firewall: ## Test VM firewall
-	./tests/firewall.sh $(or $(VM_IP),$(shell uv run ansible-inventory -i $(INVENTORY) --host $(VM) --vault-id $(VAULT_ID) | jq -r .ansible_host))
+	@echo "Testing firewall..."
+	./tests/firewall.sh $(VM) $(or $(VM_IP),$(shell uv run ansible-inventory -i $(INVENTORY) --host $(VM) --vault-id $(VAULT_ID) | jq -r .ansible_host))
 
 reset: ## Reset the $(VM)
 	@echo "Stopping VM..."

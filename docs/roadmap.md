@@ -225,10 +225,10 @@ passes locally and the Lint workflow is green on `main`.
       memory, time sync, reachability. Fails before anything changes
 - [x] M3.11 `serial` in `site.yml` so changes roll out one host at a time, with
       `max_fail_percentage: 0`
-- [ ] M3.12 A pattern for installing a pinned binary role: download to a
+- [ ] M3.12 (built in `roles/node_exporter`; bad-checksum, upgrade and rollback drills not run) A pattern for installing a pinned binary role: download to a
       versioned dir, verify checksum, switch a `current` symlink, validate config,
       restart, health check. The previous version stays for rollback
-- [ ] M3.13 OS maintenance: unattended security updates, reboot-required
+- [ ] M3.13 (done and drilled with a forced reboot, see `docs/runbooks/emergency-patching.md`; real kernel update and kernel rollback still to do) OS maintenance: unattended security updates, reboot-required
       detection, `playbooks/patch.yml` that patches and reboots one host at a time
       with post-reboot health checks. Prove it with a real kernel update and
       reboot of `ansible-lab`. Runbook for emergency patching

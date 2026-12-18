@@ -15,3 +15,5 @@ ssh_hardening_fail2ban_ignoreip:
   - 127.0.0.1/8
   - ::1
   - 192.168.122.1
+
+node_exporter_port: 9100

@@ -42,7 +42,7 @@
 
     - name: Verify Node Exporter metrics endpoint
       ansible.builtin.uri:
-        url: http://{{ ansible_host }}:9100/metrics
+        url: "http://{{ private_ip }}:{{ node_exporter_port }}/metrics"
         method: GET
         status_code: 200
       register: patch_metrics
