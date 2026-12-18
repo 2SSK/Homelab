@@ -1,0 +1,23 @@
+---
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Prometheus readiness
+  ansible.builtin.uri:
+    url: "{{ prometheus_url }}/-/ready"
+  register: prometheus_ready
+  until: prometheus_ready.status == 200
+  retries: 10
+  delay: 3
+
+# The first scrape can take one interval: retry until every target is up.
+- name: Wait for every scrape target to be up
+  ansible.builtin.uri:
+    url: "{{ prometheus_url }}/api/v1/query?query=up"
+  register: prometheus_up
+  until:
+    - prometheus_up.json.data.result | length > 0
+    - prometheus_up.json.data.result
+      | rejectattr('value.1', 'eq', '1') | list | length == 0
+  retries: 10
+  delay: 5

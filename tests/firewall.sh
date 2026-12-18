@@ -14,7 +14,7 @@ probe() {
 # Reachable first: if the host is down, every port would "time out" and pass.
 if probe 22; then echo "PASS: 22 reachable"; else echo "FAIL: 22 unreachable"; exit 1; fi
 
-for port in 8080 9100; do
+for port in 8080 9090 9100; do
 	status=0
 	probe "$port" || status=$?
 	if [[ $status -ne 124 ]]; then

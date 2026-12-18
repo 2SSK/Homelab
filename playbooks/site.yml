@@ -11,3 +11,12 @@
     - ssh_hardening
     - firewall
     - node_exporter
+
+- name: Configure monitoring server
+  hosts: monitoring
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  roles:
+    - prometheus

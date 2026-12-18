@@ -1,0 +1,56 @@
+---
+- name: Create Prometheus system user
+  ansible.builtin.user:
+    name: "{{ prometheus_user }}"
+    system: true
+    create_home: false
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+
+- name: Create Prometheus directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop:
+    - path: "{{ prometheus_base_dir }}"
+    - path: "{{ prometheus_download_dir }}"
+    - path: "{{ prometheus_version_dir }}"
+    - path: "{{ prometheus_config_dir }}"
+      group: "{{ prometheus_user }}"
+      mode: "0750"
+    - path: "{{ prometheus_data_dir }}"
+      owner: "{{ prometheus_user }}"
+      group: "{{ prometheus_user }}"
+      mode: "0750"
+
+- name: Download Prometheus
+  ansible.builtin.get_url:
+    url: >-
+      {{ prometheus_release_url }}/v{{ prometheus_version
+      }}/{{ prometheus_archive }}
+    dest: "{{ prometheus_download_dir }}/{{ prometheus_archive }}"
+    checksum: "sha256:{{ prometheus_sha256 }}"
+    mode: "0644"
+
+# owner/group: tar would otherwise keep the release builder's uid.
+- name: Extract Prometheus
+  ansible.builtin.unarchive:
+    src: "{{ prometheus_download_dir }}/{{ prometheus_archive }}"
+    dest: "{{ prometheus_version_dir }}"
+    remote_src: true
+    owner: root
+    group: root
+    extra_opts:
+      - --strip-components=1
+    creates: "{{ prometheus_version_dir }}/prometheus"
+
+- name: Point current to selected version
+  ansible.builtin.file:
+    src: "{{ prometheus_version_dir }}"
+    dest: "{{ prometheus_current }}"
+    state: link
+    force: true
+  notify: Restart Prometheus

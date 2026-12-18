@@ -1,0 +1,23 @@
+---
+# LTS line, supported to 2027-07-31. Checksum from the release's sha256sums.txt.
+prometheus_version: "3.13.7"
+prometheus_sha256: >-
+  69b8fa6c5edd912da5f5ad1d8a89520c325cd859a0838b30bf98621e593dac89
+prometheus_arch: "amd64"
+
+prometheus_user: prometheus
+prometheus_port: 9090
+prometheus_retention_time: 15d
+prometheus_retention_size: 5GB
+
+prometheus_release_url: >-
+  https://github.com/prometheus/prometheus/releases/download
+prometheus_base_dir: /opt/prometheus
+prometheus_download_dir: "{{ prometheus_base_dir }}/downloads"
+prometheus_version_dir: "{{ prometheus_base_dir }}/{{ prometheus_version }}"
+prometheus_current: "{{ prometheus_base_dir }}/current"
+prometheus_config_dir: /etc/prometheus
+prometheus_data_dir: /var/lib/prometheus
+prometheus_archive: >-
+  prometheus-{{ prometheus_version }}.linux-{{ prometheus_arch }}.tar.gz
+prometheus_url: "http://{{ private_ip }}:{{ prometheus_port }}"
