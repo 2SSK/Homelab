@@ -24,12 +24,10 @@
 
 - name: Wait for Watchdog alert to be firing
   ansible.builtin.uri:
-    url: "{{ prometheus_url }}/api/v1/alerts"
-  register: prometheus_alerts
-  until:
-    - prometheus_alerts.json.data.alerts
-      | selectattr('labels.alertname', 'equalto', 'Watchdog')
-      | selectattr('state', 'equalto', 'firing')
-      | list | length > 0
+    url: >-
+      {{ prometheus_url }}/api/v1/query?query={{
+      'ALERTS{alertname="Watchdog",alertstate="firing"}' | urlencode }}
+  register: prometheus_watchdog
+  until: prometheus_watchdog.json.data.result | length > 0
   retries: 10
   delay: 5

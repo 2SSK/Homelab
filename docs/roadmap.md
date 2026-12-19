@@ -241,13 +241,17 @@ Done when `make reset && make apply && make test-idempotency && make check` is a
       why Alloy, why Alertmanager, why node_exporter stays separate from Alloy
 - [x] M4.2 `roles/node_exporter` on all nodes, listening on `private_ip`, with the
       textfile directory and the systemd collector enabled
-- [ ] M4.3 `roles/prometheus` on `monitoring`. Scrape targets generated from the
+- [x] M4.3 `roles/prometheus` on `monitoring`. Scrape targets generated from the
       inventory (`groups['nodes']`). Retention by time and size
 - [ ] M4.4 `roles/alertmanager`. Routes, inhibition of node alerts when the node
       is down, a receiver outside the lab (see open decisions)
+      (built: Gmail email and Watchdog routes, see `docs/runbooks/alerting.md`;
+      inhibition waits for the node alerts in M4.6)
 - [ ] M4.5 **External monitoring (hard requirement):** Watchdog alert to an
       external heartbeat that pages when it stops. An external uptime check of the
       monitoring host
+      (Watchdog to healthchecks.io done and drilled 2026-12-19; detection time not
+      yet measured; external uptime check of the monitoring host still to do)
 - [ ] M4.6 Alert rules with `promtool test rules` (see the alert set below)
 - [ ] M4.7 `roles/loki` (local filesystem storage, compactor retention) and
       `roles/alloy` on all nodes: journal → Loki with `host`, `unit`, `level`, `env`
