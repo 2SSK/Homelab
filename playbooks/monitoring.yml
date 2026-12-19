@@ -6,5 +6,5 @@
   max_fail_percentage: 0
 
   roles:
-    - prometheus
     - alertmanager
+    - prometheus

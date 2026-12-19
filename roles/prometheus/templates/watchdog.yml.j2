@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+groups:
+  - name: watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: This alert should always be firing.

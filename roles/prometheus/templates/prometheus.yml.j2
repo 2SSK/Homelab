@@ -1,7 +1,18 @@
 # {{ ansible_managed }}
 global:
-  scrape_interval: 15s      # default is 1m
+  scrape_interval: 15s
   evaluation_interval: 15s
+
+rule_files:
+  - "{{ prometheus_config_dir }}/rules/*.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+{% for host in groups['monitoring'] %}
+            - "{{ hostvars[host].private_ip }}:{{ alertmanager_port }}"
+{% endfor %}
 
 scrape_configs:
   - job_name: prometheus
@@ -14,4 +25,11 @@ scrape_configs:
       - targets:
 {% for host in groups['nodes'] %}
           - "{{ hostvars[host].private_ip }}:{{ node_exporter_port }}"
+{% endfor %}
+
+  - job_name: alertmanager
+    static_configs:
+      - targets:
+{% for host in groups['monitoring'] %}
+          - "{{ hostvars[host].private_ip }}:{{ alertmanager_port }}"
 {% endfor %}

@@ -21,3 +21,15 @@
       | rejectattr('value.1', 'eq', '1') | list | length == 0
   retries: 10
   delay: 5
+
+- name: Wait for Watchdog alert to be firing
+  ansible.builtin.uri:
+    url: "{{ prometheus_url }}/api/v1/alerts"
+  register: prometheus_alerts
+  until:
+    - prometheus_alerts.json.data.alerts
+      | selectattr('labels.alertname', 'equalto', 'Watchdog')
+      | selectattr('state', 'equalto', 'firing')
+      | list | length > 0
+  retries: 10
+  delay: 5

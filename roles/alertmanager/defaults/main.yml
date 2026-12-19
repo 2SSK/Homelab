@@ -5,7 +5,6 @@ alertmanager_sha256: >-
 alertmanager_arch: amd64
 
 alertmanager_user: alertmanager
-alertmanager_port: 9093
 
 alertmanager_base_dir: /opt/alertmanager
 alertmanager_current: "{{ alertmanager_base_dir }}/current"
