@@ -1,0 +1,46 @@
+---
+- name: Write Alertmanager SMTP password
+  ansible.builtin.copy:
+    content: "{{ vault_alertmanager_smtp_password }}"
+    dest: "{{ alertmanager_smtp_password_file }}"
+    owner: root
+    group: "{{ alertmanager_user }}"
+    mode: "0640"
+  no_log: true
+  notify: Reload Alertmanager
+
+- name: Write Alertmanager Watchdog URL
+  ansible.builtin.copy:
+    content: "{{ vault_watchdog_ping_url }}"
+    dest: "{{ alertmanager_watchdog_url_file }}"
+    owner: root
+    group: "{{ alertmanager_user }}"
+    mode: "0640"
+  no_log: true
+  notify: Reload Alertmanager
+
+- name: Deploy Alertmanager configuration
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ alertmanager_config_dir }}/alertmanager.yml"
+    owner: root
+    group: "{{ alertmanager_user }}"
+    mode: "0640"
+    validate: "{{ alertmanager_current }}/amtool check-config %s"
+  notify: Reload Alertmanager
+
+- name: Install Alertmanager systemd service
+  ansible.builtin.template:
+    src: alertmanager.service.j2
+    dest: /etc/systemd/system/alertmanager.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Alertmanager
+
+- name: Ensure Alertmanager is enabled and running
+  ansible.builtin.systemd_service:
+    name: alertmanager
+    enabled: true
+    state: started
+    daemon_reload: true

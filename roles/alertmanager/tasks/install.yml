@@ -1,0 +1,34 @@
+---
+- name: Create Alertmanager system user
+  ansible.builtin.user:
+    name: "{{ alertmanager_user }}"
+    system: true
+    create_home: false
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+
+- name: Create Alertmanager configuration directory
+  ansible.builtin.file:
+    path: "{{ alertmanager_config_dir }}"
+    state: directory
+    owner: root
+    group: "{{ alertmanager_user }}"
+    mode: "0750"
+
+- name: Create Alertmanager data directory
+  ansible.builtin.file:
+    path: "{{ alertmanager_data_dir }}"
+    state: directory
+    owner: "{{ alertmanager_user }}"
+    group: "{{ alertmanager_user }}"
+    mode: "0750"
+
+- name: Install Alertmanager release
+  ansible.builtin.import_role:
+    name: release_binary
+  vars:
+    release_binary_name: alertmanager
+    release_binary_version: "{{ alertmanager_version }}"
+    release_binary_url: "{{ alertmanager_release_url }}"
+    release_binary_sha256: "{{ alertmanager_sha256 }}"
+    release_binary_handler: Restart Alertmanager

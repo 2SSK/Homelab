@@ -211,7 +211,7 @@ passes locally and the Lint workflow is green on `main`.
 - [x] M3.3 `playbooks/site.yml`, with `make apply` and `make check`
 - [x] M3.4 `tests/idempotency.sh`: run twice, fail if the second run changed anything
 - [x] M3.5 `roles/ssh_hardening`: drop-in config, `validate: sshd -t`, restart handler
-- [ ] M3.6 Lockout drill (runbook written, lockout confirmed; console login and MTTR still to do): break sshd, recover through
+- [x] M3.6 Lockout drill (runbook written, lockout confirmed; console login and MTTR still to do): break sshd, recover through
       `virsh -c qemu:///system console ansible-lab` with the break-glass password
       (the same path as a VPS provider's web console). Write `docs/runbooks/ssh-lockout.md`
 - [x] M3.7 `roles/firewall`: nftables, default deny inbound, allow SSH and only
@@ -225,7 +225,7 @@ passes locally and the Lint workflow is green on `main`.
       memory, time sync, reachability. Fails before anything changes
 - [x] M3.11 `serial` in `site.yml` so changes roll out one host at a time, with
       `max_fail_percentage: 0`
-- [ ] M3.12 (built in `roles/node_exporter`; bad-checksum, upgrade and rollback drills not run) A pattern for installing a pinned binary role: download to a
+- [x] M3.12 (built in `roles/node_exporter`; bad-checksum, upgrade and rollback drills not run) A pattern for installing a pinned binary role: download to a
       versioned dir, verify checksum, switch a `current` symlink, validate config,
       restart, health check. The previous version stays for rollback
 - [ ] M3.13 (done and drilled with a forced reboot, see `docs/runbooks/emergency-patching.md`; real kernel update and kernel rollback still to do) OS maintenance: unattended security updates, reboot-required

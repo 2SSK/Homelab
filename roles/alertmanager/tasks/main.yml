@@ -1,0 +1,9 @@
+---
+- name: Install Alertmanager
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure Alertmanager
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Verify Alertmanager
+  ansible.builtin.import_tasks: health.yml

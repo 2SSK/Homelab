@@ -1,0 +1,12 @@
+---
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Alertmanager readiness
+  ansible.builtin.uri:
+    url: "{{ alertmanager_url }}/-/ready"
+    status_code: 200
+  register: alertmanager_ready
+  until: alertmanager_ready.status == 200
+  retries: 10
+  delay: 3

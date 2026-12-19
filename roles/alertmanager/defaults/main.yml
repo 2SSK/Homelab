@@ -1,0 +1,24 @@
+---
+alertmanager_version: "0.35.1"
+alertmanager_sha256: >-
+  626bb9ae4486e14044705a6d6a0394f2ad8e3bf40df918f18f15b3d3775aa069
+alertmanager_arch: amd64
+
+alertmanager_user: alertmanager
+alertmanager_port: 9093
+
+alertmanager_base_dir: /opt/alertmanager
+alertmanager_current: "{{ alertmanager_base_dir }}/current"
+alertmanager_config_dir: /etc/alertmanager
+alertmanager_data_dir: /var/lib/alertmanager
+alertmanager_url: "http://{{ private_ip }}:{{ alertmanager_port }}"
+
+alertmanager_smtp_password_file: >-
+  {{ alertmanager_config_dir }}/smtp_auth_password
+alertmanager_watchdog_url_file: >-
+  {{ alertmanager_config_dir }}/watchdog_ping_url
+
+alertmanager_release_url: >-
+  https://github.com/prometheus/alertmanager/releases/download/v{{
+  alertmanager_version }}/alertmanager-{{ alertmanager_version
+   }}.linux-{{ alertmanager_arch }}.tar.gz
