@@ -10,14 +10,13 @@ prometheus_port: 9090
 prometheus_retention_time: 15d
 prometheus_retention_size: 5GB
 
-prometheus_release_url: >-
-  https://github.com/prometheus/prometheus/releases/download
 prometheus_base_dir: /opt/prometheus
-prometheus_download_dir: "{{ prometheus_base_dir }}/downloads"
-prometheus_version_dir: "{{ prometheus_base_dir }}/{{ prometheus_version }}"
 prometheus_current: "{{ prometheus_base_dir }}/current"
 prometheus_config_dir: /etc/prometheus
 prometheus_data_dir: /var/lib/prometheus
-prometheus_archive: >-
-  prometheus-{{ prometheus_version }}.linux-{{ prometheus_arch }}.tar.gz
 prometheus_url: "http://{{ private_ip }}:{{ prometheus_port }}"
+
+prometheus_release_url: >-
+  https://github.com/prometheus/prometheus/releases/download/v{{
+  prometheus_version }}/prometheus-{{ prometheus_version
+  }}.linux-{{ prometheus_arch }}.tar.gz

@@ -7,55 +7,20 @@
     home: /nonexistent
     shell: /usr/sbin/nologin
 
-- name: Create Node Exporter directories
+- name: Create Node Exporter textfile directory
   ansible.builtin.file:
-    path: "{{ item.path }}"
+    path: "{{ node_exporter_textfile_dir }}"
     state: directory
-    owner: "{{ item.owner }}"
-    group: "{{ item.group }}"
-    mode: "{{ item.mode }}"
-  loop:
-    - path: "{{ node_exporter_base_dir }}"
-      owner: root
-      group: root
-      mode: "0755"
-    - path: "{{ node_exporter_download_dir }}"
-      owner: root
-      group: root
-      mode: "0755"
-    - path: "{{ node_exporter_version_dir }}"
-      owner: root
-      group: root
-      mode: "0755"
-    - path: "{{ node_exporter_textfile_dir }}"
-      owner: root
-      group: "{{ node_exporter_group }}"
-      mode: "0750"
-
-- name: Download Node Exporter
-  ansible.builtin.get_url:
-    url: >-
-      https://github.com/prometheus/node_exporter/releases/download/v{{
-      node_exporter_version }}/{{ node_exporter_archive }}
-    dest: "{{ node_exporter_download_dir }}/{{ node_exporter_archive }}"
-    checksum: "sha256:{{ node_exporter_sha256 }}"
-    mode: "0644"
-
-- name: Extract Node Exporter
-  ansible.builtin.unarchive:
-    src: "{{ node_exporter_download_dir }}/{{ node_exporter_archive }}"
-    dest: "{{ node_exporter_version_dir }}"
-    remote_src: true
     owner: root
-    group: root
-    extra_opts:
-      - --strip-components=1
-    creates: "{{ node_exporter_version_dir }}/node_exporter"
+    group: "{{ node_exporter_group }}"
+    mode: "0750"
 
-- name: Point current to selected version
-  ansible.builtin.file:
-    src: "{{ node_exporter_version_dir }}"
-    dest: "{{ node_exporter_current }}"
-    state: link
-    force: true
-  notify: Restart Node Exporter
+- name: Install Node Exporter release
+  ansible.builtin.import_role:
+    name: release_binary
+  vars:
+    release_binary_name: node_exporter
+    release_binary_version: "{{ node_exporter_version }}"
+    release_binary_url: "{{ node_exporter_release_url }}"
+    release_binary_sha256: "{{ node_exporter_sha256 }}"
+    release_binary_handler: Restart Node Exporter

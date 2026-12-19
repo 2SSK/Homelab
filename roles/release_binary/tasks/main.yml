@@ -1,0 +1,41 @@
+---
+- name: Create release binary directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ release_binary_base_dir }}"
+    - "{{ release_binary_download_dir }}"
+    - "{{ release_binary_version_dir }}"
+
+- name: Download release binary
+  ansible.builtin.get_url:
+    url: "{{ release_binary_url }}"
+    dest: "{{ release_binary_download_dir }}/{{ release_binary_archive }}"
+    checksum: "sha256:{{ release_binary_sha256 }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+# tar otherwise keeps the release builder's uid.
+- name: Extract release binary
+  ansible.builtin.unarchive:
+    src: "{{ release_binary_download_dir }}/{{ release_binary_archive }}"
+    dest: "{{ release_binary_version_dir }}"
+    remote_src: true
+    owner: root
+    group: root
+    extra_opts:
+      - --strip-components=1
+    creates: "{{ release_binary_version_dir }}/{{ release_binary_name }}"
+
+- name: Point current to selected release
+  ansible.builtin.file:
+    src: "{{ release_binary_version_dir }}"
+    dest: "{{ release_binary_current }}"
+    state: link
+    force: true
+  notify: "{{ release_binary_handler }}"
