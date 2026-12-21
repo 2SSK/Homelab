@@ -10,5 +10,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "PyYAML>=6.0.4",
     "shellcheck-py>=0.11.0.1",
 ]

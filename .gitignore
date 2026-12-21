@@ -36,3 +36,4 @@ stacks/observability/promtail/*.backup*
 collections/ansible_collections/
 .ansible/
 .venv/
+.cache/

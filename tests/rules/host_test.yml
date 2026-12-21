@@ -1,0 +1,385 @@
+---
+rule_files:
+  - ../../roles/prometheus/files/rules/host.yml
+  - ../../roles/prometheus/files/rules/watchdog.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: instance-down-fires
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="host-1:9100"}'
+        values: "0x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: InstanceDown
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              severity: critical
+            exp_annotations:
+              summary: "Instance host-1:9100 is down (0)"
+              description: "Instance host-1:9100 has been down for 2 minutes (value: 0)."
+
+  - name: instance-down-stays-quiet-before-for
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="host-1:9100"}'
+        values: "0x2"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: InstanceDown
+        exp_alerts: []
+
+  - name: instance-up-stays-quiet
+    interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="host-1:9100"}'
+        values: "1x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: InstanceDown
+        exp_alerts: []
+
+  - name: cpu-high-fires
+    interval: 1m
+    input_series:
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle"}'
+        values: "1+3x30"
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: HostCPUHigh
+        exp_alerts:
+          - exp_labels:
+              instance: host-1:9100
+              severity: warning
+            exp_annotations:
+              summary: "CPU above 90% on host-1:9100 (95%)"
+              description: "CPU on host-1:9100 has been above 90% for 10 minutes (value: 95%)."
+
+  - name: cpu-high-stays-quiet-below-threshold
+    interval: 1m
+    input_series:
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle"}'
+        values: "1+9x30"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HostCPUHigh
+        exp_alerts: []
+
+  - name: cpu-high-stays-quiet-before-for
+    interval: 1m
+    input_series:
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle"}'
+        values: "1+3x15"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HostCPUHigh
+        exp_alerts: []
+
+  - name: memory-low-fires
+    interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{job="node",instance="host-1:9100"}'
+        values: "5x10"
+      - series: 'node_memory_MemTotal_bytes{job="node",instance="host-1:9100"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostMemoryLow
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              severity: warning
+            exp_annotations:
+              summary: "Memory below 10% on host-1:9100 (5%)"
+              description: "Available memory on host-1:9100 has been below 10% for 5 minutes (value: 5%)."
+
+  - name: memory-low-stays-quiet-below-threshold
+    interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{job="node",instance="host-1:9100"}'
+        values: "15x10"
+      - series: 'node_memory_MemTotal_bytes{job="node",instance="host-1:9100"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostMemoryLow
+        exp_alerts: []
+
+  - name: memory-low-stays-quiet-before-for
+    interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{job="node",instance="host-1:9100"}'
+        values: "5x6"
+      - series: 'node_memory_MemTotal_bytes{job="node",instance="host-1:9100"}'
+        values: "100x6"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HostMemoryLow
+        exp_alerts: []
+
+  - name: load-high-fires
+    interval: 1m
+    input_series:
+      - series: 'node_load5{job="node",instance="host-1:9100"}'
+        values: "5x30"
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle",cpu="0"}'
+        values: "0x30"
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle",cpu="1"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HostLoadHigh
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              severity: warning
+            exp_annotations:
+              summary: "Load above 2 per CPU on host-1:9100 (2.5)"
+              description: "5-minute load on host-1:9100 has been above 2 per CPU for 15 minutes (value: 2.5)."
+
+  - name: load-high-stays-quiet-below-threshold
+    interval: 1m
+    input_series:
+      - series: 'node_load5{job="node",instance="host-1:9100"}'
+        values: "3x30"
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle",cpu="0"}'
+        values: "0x30"
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle",cpu="1"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HostLoadHigh
+        exp_alerts: []
+
+  - name: load-high-stays-quiet-before-for
+    interval: 1m
+    input_series:
+      - series: 'node_load5{job="node",instance="host-1:9100"}'
+        values: "5x16"
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle",cpu="0"}'
+        values: "0x16"
+      - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle",cpu="1"}'
+        values: "0x16"
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: HostLoadHigh
+        exp_alerts: []
+
+  - name: disk-almost-full-fires
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "5x10"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostDiskAlmostFull
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              device: /dev/sda1
+              fstype: ext4
+              mountpoint: /
+              severity: warning
+            exp_annotations:
+              summary: "Disk below 10% on host-1:9100:/ (5%)"
+              description: "Filesystem / on host-1:9100 has been below 10% free for 5 minutes (value: 5%)."
+
+  - name: disk-almost-full-stays-quiet-below-threshold
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "15x10"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostDiskAlmostFull
+        exp_alerts: []
+
+  - name: disk-almost-full-ignores-tmpfs
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="tmpfs",fstype="tmpfs",mountpoint="/run"}'
+        values: "0x10"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="tmpfs",fstype="tmpfs",mountpoint="/run"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostDiskAlmostFull
+        exp_alerts: []
+
+  - name: disk-will-fill-fires
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100-20x364"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "1000x364"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HostDiskWillFill
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              device: /dev/sda1
+              fstype: ext4
+              mountpoint: /
+              severity: critical
+            exp_annotations:
+              summary: "Disk on host-1:9100:/ will fill (-28900)"
+              description: "Filesystem / on host-1:9100 is predicted to fill within 24 hours (value: -28900 bytes)."
+
+  - name: disk-will-fill-stays-quiet-when-stable
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100x10"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "1000x10"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: HostDiskWillFill
+        exp_alerts: []
+
+  - name: inodes-low-fires
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_files_free{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "5x10"
+      - series: 'node_filesystem_files{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostInodesLow
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              device: /dev/sda1
+              fstype: ext4
+              mountpoint: /
+              severity: warning
+            exp_annotations:
+              summary: "Inodes below 10% on host-1:9100:/ (5%)"
+              description: "Filesystem / on host-1:9100 has been below 10% free inodes for 5 minutes (value: 5%)."
+
+  - name: inodes-low-stays-quiet-below-threshold
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_files_free{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "15x10"
+      - series: 'node_filesystem_files{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostInodesLow
+        exp_alerts: []
+
+  - name: filesystem-read-only-fires
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_readonly{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "1x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: HostFilesystemReadOnly
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              device: /dev/sda1
+              fstype: ext4
+              mountpoint: /
+              severity: warning
+            exp_annotations:
+              summary: "Filesystem / on host-1:9100 is read-only (1)"
+              description: "Filesystem / on host-1:9100 has been read-only for 2 minutes (value: 1)."
+
+  - name: filesystem-read-only-stays-quiet
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_readonly{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "0x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: HostFilesystemReadOnly
+        exp_alerts: []
+
+  - name: oom-kill-fires
+    interval: 1m
+    input_series:
+      - series: 'node_vmstat_oom_kill{job="node",instance="host-1:9100"}'
+        values: "0 0 0 1 1 1"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostOOMKill
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              severity: warning
+            exp_annotations:
+              summary: "OOM kill on host-1:9100 (1)"
+              description: "At least one OOM kill was recorded on host-1:9100 in the last 5 minutes (value: 1)."
+
+  - name: oom-kill-stays-quiet
+    interval: 1m
+    input_series:
+      - series: 'node_vmstat_oom_kill{job="node",instance="host-1:9100"}'
+        values: "0x6"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostOOMKill
+        exp_alerts: []
+
+  - name: systemd-unit-failed-fires
+    interval: 1m
+    input_series:
+      - series: 'node_systemd_unit_state{job="node",instance="host-1:9100",name="nginx.service",state="failed"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SystemdUnitFailed
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              name: nginx.service
+              state: failed
+              severity: warning
+            exp_annotations:
+              summary: "Systemd unit nginx.service failed on host-1:9100 (1)"
+              description: "Systemd unit nginx.service on host-1:9100 has been in failed state for 5 minutes (value: 1)."
+
+  - name: systemd-unit-failed-stays-quiet
+    interval: 1m
+    input_series:
+      - series: 'node_systemd_unit_state{job="node",instance="host-1:9100",name="nginx.service",state="failed"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SystemdUnitFailed
+        exp_alerts: []
+
+  - name: watchdog-always-fires
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: Watchdog
+        exp_alerts:
+          - exp_labels:
+              severity: none
+            exp_annotations:
+              summary: "Alerting pipeline heartbeat"
+              description: "This alert is always firing."

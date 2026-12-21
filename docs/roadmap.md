@@ -480,6 +480,9 @@ v2 is done when all of these pass on VMs and on the real server.
 | `PostgresDown` / `PostgresConnectionsHigh` | down for 1m / > 80% of `max_connections`            |
 | `Watchdog`                                 | always firing, to an external heartbeat             |
 
+Deferred from the initial host rule set: `SystemdUnitFlapping` and `RebootRequired`.
+Add them when real incidents justify the extra metrics and rules.
+
 ## Open decisions (answer in M0)
 
 1. **Ubuntu version:** 24.04 LTS for now (the dev VM). Move to 26.04 only if the

@@ -347,6 +347,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "pyyaml" },
     { name = "shellcheck-py" },
 ]
 
@@ -358,7 +359,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "shellcheck-py", specifier = ">=0.11.0.1" }]
+dev = [
+    { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "shellcheck-py", specifier = ">=0.11.0.1" },
+]
 
 [[package]]
 name = "jinja2"

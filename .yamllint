@@ -13,6 +13,10 @@ ignore: |
   inventory/**/vault.yml
 
 rules:
+  line-length:
+    ignore: |
+      roles/prometheus/files/rules/*.yml
+      tests/rules/*_test.yml
   truthy:
     check-keys: false
   comments:

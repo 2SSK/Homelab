@@ -1,4 +1,4 @@
-# {{ ansible_managed }}
+---
 groups:
   - name: watchdog
     rules:
@@ -7,4 +7,5 @@ groups:
         labels:
           severity: none
         annotations:
-          summary: This alert should always be firing.
+          summary: "Alerting pipeline heartbeat"
+          description: "This alert is always firing."

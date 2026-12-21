@@ -7,10 +7,10 @@ PLAYBOOK ?= playbooks/site.yml
 VAULT_ID := $(ENV)@$(HOME)/.config/homelab/vault-$(ENV).pass
 VAULT_FILE := $(INVENTORY)/group_vars/all/vault.yml
 
-.PHONY: help deps lint apply patch check vault-edit test-idempotency test-firewall reset
+.PHONY: help deps lint apply patch check vault-edit test-idempotency test-firewall test-rules reset
 
 help: ## Show this help
-	@awk -F ':.*## ' '/^[a-z]+:.*## / { printf "  %-8s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-zA-Z_-]+:.*## / { printf "  %-20s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 deps: ## Install dependencies
 	uv sync --locked
@@ -32,6 +32,9 @@ check: ## Run Ansible in check mode with diff
 
 vault-edit: ## Edit encrypted environment secrets
 	uv run ansible-vault edit --vault-id $(VAULT_ID) $(VAULT_FILE)
+
+test-rules: ## Validate and unit-test Prometheus rules
+	./tests/rules.sh
 
 test-idempotency: ## Test playbook idempotency
 	./tests/idempotency.sh $(PLAYBOOK) $(VAULT_ID)
