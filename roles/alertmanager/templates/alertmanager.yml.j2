@@ -32,3 +32,11 @@ receivers:
     webhook_configs:
       - url_file: "{{ alertmanager_watchdog_url_file }}"
         send_resolved: false
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="InstanceDown"
+    target_matchers:
+      - severity=~"warning|critical"
+    equal:
+      - instance
