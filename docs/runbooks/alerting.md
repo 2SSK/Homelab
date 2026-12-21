@@ -99,3 +99,27 @@ Single node `ansible-lab`, times in UTC.
   recorded, so detection time is still unmeasured. Record them on the next run.
 - Routing: Watchdog produced 0 emails during the whole run, so the child
   route catches it before the email route.
+
+### 2026-12-21: node_exporter stopped, inhibition checked
+
+Single node `ansible-lab`, times in UTC.
+
+| Time | Event |
+| ---- | ----- |
+| 11:29:45 | `systemctl stop node_exporter` |
+| 11:30:05 | `InstanceDown` pending (20s: one scrape plus one evaluation) |
+| 11:32:06 | `InstanceDown` firing (`for: 2m`) |
+| by 11:32:51 | Exactly 1 email: `[FIRING:1] InstanceDown` |
+| 11:32:51 | Test alert with the same `instance`: suppressed by the inhibit rule |
+| 11:32:51 | Test alert with another `instance`: delivered (`equal: [instance]` works) |
+| 11:33:36 | `systemctl start node_exporter` |
+| 11:33:51 | `InstanceDown` cleared in Prometheus |
+| ~11:38 | `[RESOLVED]` emails for `InstanceDown` and the other-instance test alert (sent at the next `group_interval`, 5m) |
+
+- Failure to email: about 3 minutes (20s detection + 2m `for` + 30s `group_wait`).
+- Recovery to `[RESOLVED]` email: up to 5 minutes, set by `group_interval`.
+- Found before the drill: `HostFilesystemReadOnly` fired on the idle VM.
+  node_exporter ran with `ProtectProc=invisible`, could not read
+  `/proc/1/mountinfo` and reported its own sandbox mounts, which are read-only
+  under `ProtectSystem=strict`. Removing `ProtectProc=invisible` fixed it (8
+  false read-only mounts down to 0).
