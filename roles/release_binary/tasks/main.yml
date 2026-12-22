@@ -28,9 +28,9 @@
     remote_src: true
     owner: root
     group: root
-    extra_opts:
-      - --strip-components=1
-    creates: "{{ release_binary_version_dir }}/{{ release_binary_name }}"
+    extra_opts: "{{ release_binary_unpack_opts }}"
+    creates: >-
+      {{ release_binary_version_dir }}/{{ release_binary_extracted_name }}
 
 - name: Point current to selected release
   ansible.builtin.file:

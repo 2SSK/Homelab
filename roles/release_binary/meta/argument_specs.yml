@@ -36,3 +36,20 @@ argument_specs:
         type: str
         required: false
         description: Base directory for downloaded and extracted releases.
+
+      release_binary_unpack_opts:
+        type: list
+        elements: str
+        required: false
+        description:
+          - Extra options passed to the archive extraction utility.
+          - Defaults to stripping one leading directory component.
+          - Set to an empty list for flat zip archives.
+
+      release_binary_extracted_name:
+        type: str
+        required: false
+        description:
+          - Path to the expected binary relative to the version directory.
+          - Used by the unarchive creates guard.
+          - Defaults to release_binary_name.

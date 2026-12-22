@@ -5,3 +5,8 @@ release_binary_version_dir: >-
   {{ release_binary_base_dir }}/{{ release_binary_version }}
 release_binary_current: "{{ release_binary_base_dir }}/current"
 release_binary_archive: "{{ release_binary_url | basename }}"
+
+release_binary_unpack_opts:
+  - --strip-components=1
+
+release_binary_extracted_name: "{{ release_binary_name }}"
