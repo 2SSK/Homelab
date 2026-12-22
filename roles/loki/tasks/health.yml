@@ -1,0 +1,12 @@
+---
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Loki readiness
+  ansible.builtin.uri:
+    url: "{{ loki_url }}/ready"
+    status_code: 200
+  register: loki_ready
+  until: loki_ready.status == 200
+  retries: 30
+  delay: 3

@@ -1,0 +1,9 @@
+---
+- name: Install Loki
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure Loki
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Verify Loki
+  ansible.builtin.import_tasks: health.yml

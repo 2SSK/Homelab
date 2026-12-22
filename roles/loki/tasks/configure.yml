@@ -1,0 +1,28 @@
+---
+- name: Deploy Loki configuration
+  ansible.builtin.template:
+    src: loki.yml.j2
+    dest: "{{ loki_config_dir }}/loki.yml"
+    owner: root
+    group: "{{ loki_user }}"
+    mode: "0640"
+    validate: >-
+      {{ loki_current }}/loki-linux-{{ loki_arch }}
+      -config.file=%s -verify-config
+  notify: Restart Loki
+
+- name: Install Loki systemd service
+  ansible.builtin.template:
+    src: loki.service.j2
+    dest: /etc/systemd/system/loki.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Loki
+
+- name: Ensure Loki is enabled and running
+  ansible.builtin.systemd_service:
+    name: loki
+    enabled: true
+    state: started
+    daemon_reload: true

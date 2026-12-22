@@ -18,3 +18,5 @@ ssh_hardening_fail2ban_ignoreip:
 
 node_exporter_port: 9100
 alertmanager_port: 9093
+
+loki_port: 3100

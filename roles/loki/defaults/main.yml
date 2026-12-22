@@ -1,0 +1,20 @@
+---
+loki_version: "3.7.11"
+loki_arch: amd64
+loki_sha256: >-
+  85063c20203a7c1f24c2eaab3b057ae088a849118a1ee7828351785ce195af79
+
+loki_user: loki
+
+loki_base_dir: /opt/loki
+loki_current: "{{ loki_base_dir }}/current"
+loki_config_dir: /etc/loki
+loki_data_dir: /var/lib/loki
+
+loki_grpc_port: 9096
+loki_retention_period: 168h
+loki_url: "http://{{ private_ip }}:{{ loki_port }}"
+
+loki_release_url: >-
+  https://github.com/grafana/loki/releases/download/v{{
+   loki_version }}/loki-linux-{{ loki_arch }}.zip

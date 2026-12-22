@@ -1,0 +1,43 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Grafana Loki
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ loki_user }}
+Group={{ loki_user }}
+
+Type=simple
+
+ExecStart={{ loki_current }}/loki-linux-{{ loki_arch }} \
+  --config.file={{ loki_config_dir }}/loki.yml \
+  --target=all
+
+Restart=on-failure
+RestartSec=5s
+
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectKernelGroups=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RemoveIPC=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+ReadWritePaths={{ loki_data_dir }}
+
+[Install]
+WantedBy=multi-user.target

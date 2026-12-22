@@ -1,0 +1,44 @@
+---
+- name: Create Loki system user
+  ansible.builtin.user:
+    name: "{{ loki_user }}"
+    system: true
+    create_home: false
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+
+- name: Create Loki configuration directory
+  ansible.builtin.file:
+    path: "{{ loki_config_dir }}"
+    state: directory
+    owner: root
+    group: "{{ loki_user }}"
+    mode: "0750"
+
+- name: Create Loki data directory
+  ansible.builtin.file:
+    path: "{{ loki_data_dir }}"
+    state: directory
+    owner: "{{ loki_user }}"
+    group: "{{ loki_user }}"
+    mode: "0750"
+
+- name: Install Loki release
+  ansible.builtin.import_role:
+    name: release_binary
+  vars:
+    release_binary_name: loki
+    release_binary_version: "{{ loki_version }}"
+    release_binary_url: "{{ loki_release_url }}"
+    release_binary_sha256: "{{ loki_sha256 }}"
+    release_binary_handler: Restart Loki
+    release_binary_unpack_opts: []
+    release_binary_extracted_name: "loki-linux-{{ loki_arch }}"
+
+- name: Ensure Loki binary is executable
+  ansible.builtin.file:
+    path: "{{ loki_current }}/loki-linux-{{ loki_arch }}"
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart Loki
