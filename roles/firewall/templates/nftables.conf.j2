@@ -16,13 +16,11 @@ table inet homelab {
 
 {% set monitoring_ips = groups['monitoring'] | map('extract', hostvars, 'private_ip') | unique | list %}
         ip saddr { {{ monitoring_ips | join(', ') }} } tcp dport {{ firewall_node_exporter_port }} accept
+        ip saddr { {{ monitoring_ips | join(', ') }} } tcp dport {{ firewall_alloy_port }} accept
 
 {% if inventory_hostname in groups['monitoring'] %}
 {% set node_ips = groups['nodes'] | map('extract', hostvars, 'private_ip') | unique | list %}
-        ip saddr { {{ node_ips | join(', ') }} } tcp dport {{ loki_port }} accept
+        ip saddr { {{ node_ips | join(', ') }} } tcp dport {{ firewall_loki_port }} accept
 {% endif %}
-{% set monitoring_ips = groups['monitoring'] | map('extract', hostvars, 'private_ip') | unique | list %}
-        ip saddr { {{ monitoring_ips | join(', ') }} } tcp dport {{ firewall_node_exporter_port }} accept
-        ip saddr { {{ monitoring_ips | join(', ') }} } tcp dport {{ firewall_alloy_port }} accept
     }
 }
