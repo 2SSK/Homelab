@@ -65,7 +65,7 @@ tests:
       - series: 'node_cpu_seconds_total{job="node",instance="host-1:9100",mode="idle"}'
         values: "1+9x30"
     alert_rule_test:
-      - eval_time: 10m
+      - eval_time: 20m
         alertname: HostCPUHigh
         exp_alerts: []
 
