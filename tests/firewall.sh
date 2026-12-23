@@ -17,7 +17,7 @@ if probe 22; then echo "PASS: 22 reachable"; else
 	exit 1
 fi
 
-for port in 8080 3100 9090 9093 9100; do
+for port in 8080 3100 9090 9093 9100 12345; do
 	status=0
 	probe "$port" || status=$?
 	if [[ $status -ne 124 ]]; then

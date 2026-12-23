@@ -1,0 +1,45 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Grafana Alloy
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ alloy_user }}
+Group={{ alloy_group }}
+
+Type=simple
+
+ExecStart={{ alloy_current }}/alloy-linux-{{ alloy_arch }} run \
+  --server.http.listen-addr={{ private_ip }}:{{ alloy_port }} \
+  --storage.path={{ alloy_data_dir }} \
+  --disable-reporting \
+  {{ alloy_config_file }}
+
+Restart=on-failure
+RestartSec=5s
+
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RemoveIPC=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+ReadWritePaths={{ alloy_data_dir }}
+
+[Install]
+WantedBy=multi-user.target

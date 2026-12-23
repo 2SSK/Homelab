@@ -1,0 +1,9 @@
+---
+- name: Install Alloy
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure Alloy
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Verify Alloy
+  ansible.builtin.import_tasks: health.yml

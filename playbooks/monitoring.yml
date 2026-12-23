@@ -9,3 +9,12 @@
     - alertmanager
     - loki
     - prometheus
+
+- name: Configure Alloy on every node
+  hosts: nodes
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  roles:
+    - alloy

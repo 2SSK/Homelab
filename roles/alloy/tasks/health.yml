@@ -1,0 +1,25 @@
+---
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Alloy HTTP readiness
+  ansible.builtin.uri:
+    url: "{{ alloy_url }}/-/ready"
+    status_code: 200
+  register: alloy_ready
+  until: alloy_ready.status == 200
+  retries: 20
+  delay: 3
+
+- name: Wait for Alloy journal logs to reach Loki
+  ansible.builtin.uri:
+    url: "{{ alloy_loki_url }}/loki/api/v1/label/unit/values"
+    method: GET
+    status_code: 200
+    return_content: true
+  register: alloy_loki_units
+  until:
+    - alloy_loki_units.status == 200
+    - "'alloy.service' in (alloy_loki_units.json.data | default([]))"
+  retries: 30
+  delay: 5

@@ -1,0 +1,28 @@
+---
+- name: Deploy Alloy configuration
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: "{{ alloy_config_file }}"
+    owner: root
+    group: "{{ alloy_group }}"
+    mode: "0640"
+    # alloy fmt checks Alloy syntax and formatting, not component configuration
+    # validity. It is not equivalent to promtool check config.
+    validate: "{{ alloy_current }}/alloy-linux-{{ alloy_arch }} fmt --test %s"
+  notify: Restart Alloy
+
+- name: Install Alloy systemd service
+  ansible.builtin.template:
+    src: alloy.service.j2
+    dest: /etc/systemd/system/alloy.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Alloy
+
+- name: Ensure Alloy is enabled and running
+  ansible.builtin.systemd_service:
+    name: alloy
+    enabled: true
+    state: started
+    daemon_reload: true

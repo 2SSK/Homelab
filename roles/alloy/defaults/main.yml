@@ -1,0 +1,24 @@
+---
+alloy_version: "1.23.0"
+alloy_arch: amd64
+alloy_sha256: >-
+  4f29754be839b01d336fc5cc1432a78f8e8c1dc6b827cc92d9f5adfcea5a7863
+
+alloy_user: alloy
+alloy_group: alloy
+
+alloy_base_dir: /opt/alloy
+alloy_current: "{{ alloy_base_dir }}/current"
+alloy_config_dir: /etc/alloy
+alloy_data_dir: /var/lib/alloy
+
+alloy_config_file: "{{ alloy_config_dir }}/config.alloy"
+alloy_url: "http://{{ private_ip }}:{{ alloy_port }}"
+alloy_loki_url: >-
+  http://{{ hostvars[groups['monitoring'][0]].private_ip }}:{{ loki_port }}
+
+alloy_journal_max_age: 3h
+
+alloy_release_url: >-
+  https://github.com/grafana/alloy/releases/download/v{{
+  alloy_version }}/alloy-linux-{{ alloy_arch }}.zip

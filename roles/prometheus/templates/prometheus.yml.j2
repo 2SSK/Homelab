@@ -40,3 +40,10 @@ scrape_configs:
 {% for host in groups['monitoring'] %}
           - "{{ hostvars[host].private_ip }}:{{ loki_port }}"
 {% endfor %}
+
+  - job_name: alloy
+    static_configs:
+      - targets:
+{% for host in groups['nodes'] %}
+          - "{{ hostvars[host].private_ip }}:{{ alloy_port }}"
+{% endfor %}

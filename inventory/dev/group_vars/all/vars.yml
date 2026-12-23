@@ -20,3 +20,5 @@ node_exporter_port: 9100
 alertmanager_port: 9093
 
 loki_port: 3100
+
+alloy_port: 12345

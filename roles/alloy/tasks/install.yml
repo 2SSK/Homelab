@@ -1,0 +1,53 @@
+---
+- name: Create Alloy system group
+  ansible.builtin.group:
+    name: "{{ alloy_group }}"
+    system: true
+
+- name: Create Alloy system user
+  ansible.builtin.user:
+    name: "{{ alloy_user }}"
+    group: "{{ alloy_group }}"
+    groups:
+      - adm
+      - systemd-journal
+    append: true
+    system: true
+    create_home: false
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+
+- name: Create Alloy configuration directory
+  ansible.builtin.file:
+    path: "{{ alloy_config_dir }}"
+    state: directory
+    owner: root
+    group: "{{ alloy_group }}"
+    mode: "0750"
+
+- name: Create Alloy data directory
+  ansible.builtin.file:
+    path: "{{ alloy_data_dir }}"
+    state: directory
+    owner: "{{ alloy_user }}"
+    group: "{{ alloy_group }}"
+    mode: "0750"
+
+- name: Install Alloy release
+  ansible.builtin.import_role:
+    name: release_binary
+  vars:
+    release_binary_name: alloy
+    release_binary_version: "{{ alloy_version }}"
+    release_binary_url: "{{ alloy_release_url }}"
+    release_binary_sha256: "{{ alloy_sha256 }}"
+    release_binary_handler: Restart Alloy
+    release_binary_unpack_opts: []
+    release_binary_extracted_name: "alloy-linux-{{ alloy_arch }}"
+
+- name: Ensure Alloy binary is executable
+  ansible.builtin.file:
+    path: "{{ alloy_current }}/alloy-linux-{{ alloy_arch }}"
+    owner: root
+    group: root
+    mode: "0755"

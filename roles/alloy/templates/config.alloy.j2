@@ -1,0 +1,44 @@
+// {{ ansible_managed }}
+
+loki.relabel "journal" {
+	forward_to = []
+
+	// Promote the systemd unit to a searchable label.
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		target_label  = "unit"
+	}
+
+	// Promote the human-readable journal priority.
+	rule {
+		source_labels = ["__journal_priority_keyword"]
+		target_label  = "level"
+	}
+
+	// loki.source.journal adds a default job label.
+	// Remove it because this deployment intentionally uses exactly four labels.
+	rule {
+		action = "labeldrop"
+		regex  = "job"
+	}
+}
+
+loki.source.journal "read" {
+	max_age       = "{{ alloy_journal_max_age }}"
+	relabel_rules = loki.relabel.journal.rules
+
+	labels = {
+		host = "{{ inventory_hostname }}",
+		env  = "{{ env }}",
+	}
+
+	forward_to = [loki.write.monitoring.receiver]
+}
+
+loki.write "monitoring" {
+{% for host in groups['monitoring'] %}
+	endpoint {
+		url = "http://{{ hostvars[host].private_ip }}:{{ loki_port }}/loki/api/v1/push"
+	}
+{% endfor %}
+}
