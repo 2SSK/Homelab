@@ -225,7 +225,7 @@ tests:
       - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
         values: "1000x364"
     alert_rule_test:
-      - eval_time: 10m
+      - eval_time: 65m
         alertname: HostDiskWillFill
         exp_alerts:
           - exp_labels:
@@ -236,8 +236,44 @@ tests:
               mountpoint: /
               severity: critical
             exp_annotations:
-              summary: "Disk on host-1:9100:/ will fill (-28900)"
-              description: "Filesystem / on host-1:9100 is predicted to fill within 24 hours (value: -28900 bytes)."
+              summary: "Disk on host-1:9100:/ will fill (-30000)"
+              description: "Filesystem / on host-1:9100 is predicted to fill within 24 hours (value: -30000 bytes)."
+
+  - name: disk-will-fill-stays-quiet-before-for
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "100-20x364"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "1000x364"
+    alert_rule_test:
+      - eval_time: 59m
+        alertname: HostDiskWillFill
+        exp_alerts: []
+
+  - name: disk-will-fill-stays-quiet-on-burst-with-free-space
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "900-2x120"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "1000x120"
+    alert_rule_test:
+      - eval_time: 65m
+        alertname: HostDiskWillFill
+        exp_alerts: []
+
+  - name: disk-will-fill-stays-quiet-on-fresh-install-burst
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "900-20x15"
+      - series: 'node_filesystem_size_bytes{job="node",instance="host-1:9100",device="/dev/sda1",fstype="ext4",mountpoint="/"}'
+        values: "1000x15"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: HostDiskWillFill
+        exp_alerts: []
 
   - name: disk-will-fill-stays-quiet-when-stable
     interval: 1m

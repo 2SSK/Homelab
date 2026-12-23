@@ -68,7 +68,12 @@ groups:
             node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|overlay|squashfs"}[6h],
             24 * 60 * 60
           ) < 0
-        for: 5m
+          and
+          (
+            node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{job="node",fstype!~"tmpfs|overlay|squashfs"}
+          ) < 0.4
+        for: 1h
         labels:
           severity: critical
         annotations:
