@@ -9,6 +9,14 @@ loki.relabel "journal" {
 		target_label  = "unit"
 	}
 
+	// Collapse per-login SSH session scopes into one stream.
+	rule {
+		source_labels = ["unit"]
+		regex         = "session-.*\\.scope"
+		target_label  = "unit"
+		replacement   = "session"
+	}
+
 	// Promote the human-readable journal priority.
 	rule {
 		source_labels = ["__journal_priority_keyword"]

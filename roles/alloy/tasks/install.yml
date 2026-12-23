@@ -9,7 +9,6 @@
     name: "{{ alloy_user }}"
     group: "{{ alloy_group }}"
     groups:
-      - adm
       - systemd-journal
     append: true
     system: true
