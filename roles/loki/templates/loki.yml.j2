@@ -37,6 +37,8 @@ compactor:
 limits_config:
   retention_period: {{ loki_retention_period }}
   max_query_lookback: {{ loki_retention_period }}
+  discover_service_name: []
+  discover_log_levels: false
 
 analytics:
   reporting_enabled: false
