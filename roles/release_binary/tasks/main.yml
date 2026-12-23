@@ -32,6 +32,15 @@
     creates: >-
       {{ release_binary_version_dir }}/{{ release_binary_extracted_name }}
 
+# Some release zips (e.g., Alloy) extract with 0644 instead of 0755.
+- name: Ensure release binary is executable
+  ansible.builtin.file:
+    path: >-
+      {{ release_binary_version_dir }}/{{ release_binary_extracted_name }}
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Point current to selected release
   ansible.builtin.file:
     src: "{{ release_binary_version_dir }}"

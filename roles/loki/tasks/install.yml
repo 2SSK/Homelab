@@ -34,11 +34,3 @@
     release_binary_handler: Restart Loki
     release_binary_unpack_opts: []
     release_binary_extracted_name: "loki-linux-{{ loki_arch }}"
-
-- name: Ensure Loki binary is executable
-  ansible.builtin.file:
-    path: "{{ loki_current }}/loki-linux-{{ loki_arch }}"
-    owner: root
-    group: root
-    mode: "0755"
-  notify: Restart Loki

@@ -43,10 +43,3 @@
     release_binary_handler: Restart Alloy
     release_binary_unpack_opts: []
     release_binary_extracted_name: "alloy-linux-{{ alloy_arch }}"
-
-- name: Ensure Alloy binary is executable
-  ansible.builtin.file:
-    path: "{{ alloy_current }}/alloy-linux-{{ alloy_arch }}"
-    owner: root
-    group: root
-    mode: "0755"
