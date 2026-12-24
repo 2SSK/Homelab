@@ -1,0 +1,66 @@
+---
+- name: Install Grafana dependencies
+  ansible.builtin.apt:
+    name:
+      - libfontconfig1
+      - musl
+    state: present
+    update_cache: true
+    lock_timeout: "{{ apt_lock_timeout }}"
+
+- name: Create Grafana system group
+  ansible.builtin.group:
+    name: "{{ grafana_group }}"
+    system: true
+
+- name: Create Grafana system user
+  ansible.builtin.user:
+    name: "{{ grafana_user }}"
+    group: "{{ grafana_group }}"
+    system: true
+    create_home: false
+    home: /nonexistent
+    shell: /usr/sbin/nologin
+
+- name: Create Grafana configuration directory
+  ansible.builtin.file:
+    path: "{{ grafana_config_dir }}"
+    state: directory
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Create Grafana provisioning directory
+  ansible.builtin.file:
+    path: "{{ grafana_provisioning_dir }}"
+    state: directory
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Create Grafana data directory
+  ansible.builtin.file:
+    path: "{{ grafana_data_dir }}"
+    state: directory
+    owner: "{{ grafana_user }}"
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Create Grafana logs directory
+  ansible.builtin.file:
+    path: "{{ grafana_logs_dir }}"
+    state: directory
+    owner: "{{ grafana_user }}"
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Install Grafana release
+  ansible.builtin.import_role:
+    name: release_binary
+  vars:
+    release_binary_name: grafana
+    release_binary_version: "{{ grafana_version }}"
+    release_binary_url: "{{ grafana_release_url }}"
+    release_binary_sha256: "{{ grafana_sha256 }}"
+    release_binary_handler: Restart Grafana
+    release_binary_extracted_name: bin/grafana

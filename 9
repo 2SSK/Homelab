@@ -1,0 +1,30 @@
+---
+grafana_version: "13.4.1"
+grafana_arch: amd64
+grafana_build: "50820429376"
+
+grafana_sha256: >-
+  b5b19a018c5cd20bb94b6fdbe248a1572a04a51b060e9cf4ee16275ccc8f32ba
+
+grafana_user: grafana
+grafana_group: grafana
+
+grafana_base_dir: /opt/grafana
+grafana_current: "{{ grafana_base_dir }}/current"
+
+grafana_config_dir: /etc/grafana
+grafana_config_file: "{{ grafana_config_dir }}/grafana.ini"
+
+grafana_data_dir: /var/lib/grafana
+grafana_logs_dir: "{{ grafana_data_dir }}/logs"
+grafana_provisioning_dir: >-
+  {{ grafana_config_dir }}/provisioning
+
+grafana_admin_password_file: "{{ grafana_config_dir }}/admin_password"
+grafana_secret_key_file: "{{ grafana_config_dir }}/secret_key"
+
+grafana_url: "http://{{ private_ip }}:{{ grafana_port }}"
+
+grafana_release_url: >-
+  https://dl.grafana.com/grafana/release/{{ grafana_version }}/grafana_{{ grafana_version }}_{{
+  grafan_build_id }}_linux_{{ grafana_arch }}.tar.gz

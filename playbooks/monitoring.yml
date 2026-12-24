@@ -8,6 +8,7 @@
   roles:
     - alertmanager
     - loki
+    - grafana
 
 - name: Configure Alloy on every node
   hosts: nodes

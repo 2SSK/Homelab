@@ -47,3 +47,10 @@ scrape_configs:
 {% for host in groups['nodes'] %}
           - "{{ hostvars[host].private_ip }}:{{ alloy_port }}"
 {% endfor %}
+
+  - job_name: grafana
+    static_configs:
+      - targets:
+{% for host in groups['monitoring'] %}
+          - "{{ hostvars[host].private_ip }}:{{ grafana_port }}"
+{% endfor %}

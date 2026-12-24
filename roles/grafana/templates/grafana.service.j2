@@ -1,0 +1,51 @@
+# {{ ansible_managed }}
+
+[Unit]
+Description=Grafana
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ grafana_user }}
+Group={{ grafana_group }}
+
+Type=simple
+
+ExecStart={{ grafana_current }}/bin/grafana server \
+  --homepath={{ grafana_current }} \
+  --config={{ grafana_config_file }}
+
+Restart=on-failure
+RestartSec=5s
+
+UMask=0077
+NoNewPrivileges=true
+
+ProtectSystem=strict
+ProtectHome=true
+
+PrivateTmp=true
+PrivateDevices=true
+
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectProc=invisible
+
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+
+RemoveIPC=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+CapabilityBoundingSet=
+
+ReadWritePaths={{ grafana_data_dir }}
+
+[Install]
+WantedBy=multi-user.target

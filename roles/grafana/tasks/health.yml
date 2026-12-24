@@ -1,0 +1,16 @@
+---
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Grafana HTTP readiness
+  ansible.builtin.uri:
+    url: "{{ grafana_url }}/api/health"
+    method: GET
+    status_code: 200
+    return_content: true
+  register: grafana_health
+  until:
+    - grafana_health.status == 200
+    - grafana_health.json.database | default('') == 'ok'
+  retries: 20
+  delay: 3

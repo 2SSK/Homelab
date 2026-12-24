@@ -1,0 +1,27 @@
+; {{ ansible_managed }}
+
+[paths]
+data = {{ grafana_data_dir }}
+logs = {{ grafana_logs_dir }}
+provisioning = {{ grafana_provisioning_dir }}
+
+[server]
+http_addr = {{ private_ip }}
+http_port = {{ grafana_port }}
+
+[users]
+allow_sign_up = false
+allow_org_create = false
+
+[analytics]
+reporting_enabled = false
+check_for_updates = false
+check_for_plugin_updates = false
+
+[security]
+admin_password = $__file{ {{- grafana_admin_password_file -}} }
+secret_key = $__file{ {{- grafana_secret_key_file -}} }
+disable_gravatar = true
+
+[metrics]
+enabled = true
