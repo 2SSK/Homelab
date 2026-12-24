@@ -1,5 +1,5 @@
 ---
-- name: Apply pending handlers
+- name: Apply pending Grafana handlers
   ansible.builtin.meta: flush_handlers
 
 - name: Wait for Grafana HTTP readiness

@@ -1,0 +1,61 @@
+---
+- name: Validate monitoring inventory
+  ansible.builtin.assert:
+    that:
+      - groups['monitoring'] | length > 0
+      - prometheus_port is defined
+      - loki_port is defined
+    fail_msg: >-
+      Grafana provisioning requires a monitoring host,
+      Prometheus port and Loki port.
+
+- name: Create Grafana datasource provisioning directory
+  ansible.builtin.file:
+    path: "{{ grafana_provisioning_dir }}/datasources"
+    state: directory
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Create Grafana dashboard provisioning directory
+  ansible.builtin.file:
+    path: "{{ grafana_provisioning_dir }}/dashboards"
+    state: directory
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Create Grafana dashboard files directory
+  ansible.builtin.file:
+    path: "{{ grafana_data_dir }}/dashboards"
+    state: directory
+    owner: "{{ grafana_user }}"
+    group: "{{ grafana_group }}"
+    mode: "0750"
+
+- name: Provision Grafana datasources
+  ansible.builtin.template:
+    src: provisioning/datasources.yml.j2
+    dest: "{{ grafana_provisioning_dir }}/datasources/homelab.yml"
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0640"
+  notify: Restart Grafana
+
+- name: Provision Grafana dashboard provider
+  ansible.builtin.template:
+    src: provisioning/dashboards.yml.j2
+    dest: "{{ grafana_provisioning_dir }}/dashboards/homelab.yml"
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0640"
+  notify: Restart Grafana
+
+- name: Install Node Exporter Full dashboard
+  ansible.builtin.copy:
+    src: dashboards/node-exporter-full.json
+    dest: "{{ grafana_data_dir }}/dashboards/node-exporter-full.json"
+    owner: "{{ grafana_user }}"
+    group: "{{ grafana_group }}"
+    mode: "0640"
+  notify: Restart Grafana

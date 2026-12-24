@@ -5,5 +5,8 @@
 - name: Configure Grafana
   ansible.builtin.import_tasks: configure.yml
 
+- name: Provision Grafana
+  ansible.builtin.import_tasks: provision.yml
+
 - name: Verify Grafana
   ansible.builtin.import_tasks: health.yml

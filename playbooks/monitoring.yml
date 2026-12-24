@@ -1,5 +1,5 @@
 ---
-- name: Configure alertmanager and Loki
+- name: Configure alertmanager, Loki, and Grafana
   hosts: monitoring
   become: true
   serial: 1
@@ -27,3 +27,21 @@
 
   roles:
     - prometheus
+
+  post_tasks:
+    - name: Check Grafana datasource health
+      ansible.builtin.uri:
+        url: >-
+          http://{{ private_ip }}:{{ grafana_port
+          }}/api/datasources/uid/{{ item }}/health
+        url_username: admin
+        url_password: "{{ vault_grafana_admin_password }}"
+        force_basic_auth: true
+      loop:
+        - prometheus
+        - loki
+      register: grafana_datasource_health
+      until: grafana_datasource_health.json.status | default('') == 'OK'
+      retries: 10
+      delay: 3
+      no_log: true
