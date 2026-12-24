@@ -94,16 +94,16 @@ keeps the standard `job="node"` that community dashboards and alert rules expect
 | --------- | --------- | ----------- | ---------- |
 | Prometheus | 15 days **or** 5 GB, whichever first | 5 GB | ~300 MB |
 | Loki | 7 days (compactor) | 5 GB | ~250 MB (~160 MB measured) |
-| Grafana | n/a (SQLite) | < 100 MB | ~150 MB |
+| Grafana | n/a (SQLite) | < 100 MB | ~374 MB (measured) |
 | Alertmanager | 5 days of silences/notification log | < 50 MB | ~30 MB |
 | Alloy, node_exporter (per node) | n/a | < 100 MB | ~220 MB (measured), ~20 MB |
-| **Total** | | **~11 GB of 26 GB free** | **~970 MB of 3 GiB** |
+| **Total** | | **~11 GB of 26 GB free** | **~1,194 MB of 3 GiB** |
 
-RAM targets are estimates except where noted as measured; Alloy's ~220 MB
-measured usage replaces the earlier ~150 MB estimate and should be revisited if
-it grows. M4.10 measures the remaining components and sets `MemoryMax=` once the
-real numbers are known, so one component cannot push the host into the OOM
-killer.
+RAM targets are estimates except where noted as measured; Grafana's ~374 MB
+and Alloy's ~220 MB measured usage replace earlier ~150 MB estimates and should
+be revisited if they grow. M4.10 measures the remaining components and sets
+`MemoryMax=` once the real numbers are known, so one component cannot push the
+host into the OOM killer.
 
 ## Consequences
 
