@@ -4,3 +4,25 @@
     name: grafana
     state: restarted
     daemon_reload: true
+
+- name: Reset Grafana admin password
+  ansible.builtin.command:
+    argv:
+      - runuser
+      - -u
+      - "{{ grafana_user }}"
+      - --
+      - "{{ grafana_current }}/bin/grafana"
+      - cli
+      - --homepath={{ grafana_current }}
+      - --config={{ grafana_config_file }}
+      - admin
+      - reset-admin-password
+      - --password-from-stdin
+    stdin: "{{ vault_grafana_admin_password }}"
+  register: grafana_password_reset
+  until: grafana_password_reset.rc == 0
+  retries: 10
+  delay: 3
+  no_log: true
+  changed_when: true

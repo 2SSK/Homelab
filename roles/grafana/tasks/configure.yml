@@ -18,7 +18,9 @@
     group: "{{ grafana_group }}"
     mode: "0640"
   no_log: true
-  notify: Restart Grafana
+  notify:
+    - Restart Grafana
+    - Reset Grafana admin password
 
 - name: Deploy Grafana secret key
   ansible.builtin.copy:
