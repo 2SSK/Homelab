@@ -1,17 +1,16 @@
 # Grafana admin password rotation
 
-## Important
+Update `vault_grafana_admin_password` with `make vault-edit`, then run
+`make apply`. When `/etc/grafana/admin_password` changes, a handler resets the
+password in Grafana's database automatically via `grafana cli`.
 
-Grafana's `admin_password` configuration is used only when the
-Grafana database is initialized for the first time.
+## Verify
 
-Changing the Ansible Vault value and deploying the role does not
-automatically change the existing admin password in Grafana's database.
+`make apply` checks both Grafana datasources using the new vault password, or
+verify directly:
 
-## Rotation
-
-1. Update `vault_grafana_admin_password` using:
-
-   ```bash
-   make vault-edit
-   ```
+```bash
+ssh ansible-lab "sudo sh -c 'curl -fsS \
+  -u admin:\"\$(cat /etc/grafana/admin_password)\" \
+  http://192.168.122.208:3000/api/user'"
+```
