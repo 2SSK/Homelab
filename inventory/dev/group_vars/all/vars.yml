@@ -11,10 +11,11 @@ ansible_python_interpreter: /usr/bin/python3
 
 apt_lock_timeout: 600
 
-ssh_hardening_fail2ban_ignoreip:
-  - 127.0.0.1/8
-  - ::1
+firewall_admin_cidrs:
   - 192.168.122.1
+
+ssh_hardening_fail2ban_ignoreip: >-
+  {{ ['127.0.0.1/8', '::1'] + firewall_admin_cidrs }}
 
 node_exporter_port: 9100
 alertmanager_port: 9093

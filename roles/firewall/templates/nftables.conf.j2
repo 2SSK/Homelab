@@ -21,6 +21,9 @@ table inet homelab {
 {% if inventory_hostname in groups['monitoring'] %}
 {% set node_ips = groups['nodes'] | map('extract', hostvars, 'private_ip') | unique | list %}
         ip saddr { {{ node_ips | join(', ') }} } tcp dport {{ firewall_loki_port }} accept
+{% if firewall_admin_cidrs | length > 0 %}
+        ip saddr { {{ firewall_admin_cidrs | join(', ') }} } tcp dport {{ firewall_grafana_port }} accept
+{% endif %}
 {% endif %}
     }
 }

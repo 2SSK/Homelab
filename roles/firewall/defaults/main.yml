@@ -4,3 +4,5 @@ firewall_ruleset_path: /etc/nftables.conf
 firewall_node_exporter_port: "{{ node_exporter_port }}"
 firewall_loki_port: "{{ loki_port }}"
 firewall_alloy_port: "{{ alloy_port }}"
+firewall_grafana_port: "{{ grafana_port }}"
+firewall_admin_cidrs: []
