@@ -27,9 +27,9 @@
 
 - name: Create Grafana dashboard files directory
   ansible.builtin.file:
-    path: "{{ grafana_data_dir }}/dashboards"
+    path: "{{ grafana_dashboards_dir }}"
     state: directory
-    owner: "{{ grafana_user }}"
+    owner: root
     group: "{{ grafana_group }}"
     mode: "0750"
 
@@ -54,8 +54,7 @@
 - name: Install Node Exporter Full dashboard
   ansible.builtin.copy:
     src: dashboards/node-exporter-full.json
-    dest: "{{ grafana_data_dir }}/dashboards/node-exporter-full.json"
-    owner: "{{ grafana_user }}"
+    dest: "{{ grafana_dashboards_dir }}/node-exporter-full.json"
+    owner: root
     group: "{{ grafana_group }}"
     mode: "0640"
-  notify: Restart Grafana

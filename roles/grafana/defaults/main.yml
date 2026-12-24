@@ -16,7 +16,7 @@ grafana_config_dir: /etc/grafana
 grafana_config_file: "{{ grafana_config_dir }}/grafana.ini"
 
 grafana_data_dir: /var/lib/grafana
-grafana_logs_dir: "{{ grafana_data_dir }}/logs"
+grafana_dashboards_dir: "{{ grafana_config_dir }}/dashboards"
 grafana_provisioning_dir: >-
   {{ grafana_config_dir }}/provisioning
 

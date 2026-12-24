@@ -1,13 +1,4 @@
 ---
-- name: Install Grafana dependencies
-  ansible.builtin.apt:
-    name:
-      - libfontconfig1
-      - musl
-    state: present
-    update_cache: true
-    lock_timeout: "{{ apt_lock_timeout }}"
-
 - name: Create Grafana system group
   ansible.builtin.group:
     name: "{{ grafana_group }}"
@@ -41,14 +32,6 @@
 - name: Create Grafana data directory
   ansible.builtin.file:
     path: "{{ grafana_data_dir }}"
-    state: directory
-    owner: "{{ grafana_user }}"
-    group: "{{ grafana_group }}"
-    mode: "0750"
-
-- name: Create Grafana logs directory
-  ansible.builtin.file:
-    path: "{{ grafana_logs_dir }}"
     state: directory
     owner: "{{ grafana_user }}"
     group: "{{ grafana_group }}"

@@ -2,8 +2,10 @@
 
 [paths]
 data = {{ grafana_data_dir }}
-logs = {{ grafana_logs_dir }}
 provisioning = {{ grafana_provisioning_dir }}
+
+[log]
+mode = console
 
 [server]
 http_addr = {{ private_ip }}
@@ -17,6 +19,12 @@ allow_org_create = false
 reporting_enabled = false
 check_for_updates = false
 check_for_plugin_updates = false
+
+[news]
+news_feed_enabled = false
+
+[snapshots]
+external_enabled = false
 
 [security]
 admin_password = $__file{ {{- grafana_admin_password_file -}} }
