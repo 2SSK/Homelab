@@ -81,7 +81,7 @@
         "type": "loki",
         "uid": "loki"
       },
-      "description": "Journal error and higher-severity lines (err, crit, alert, emerg), grouped by unit.",
+      "description": "Journal error and higher-severity lines (error, crit, alert, emerg), grouped by unit.",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -124,7 +124,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "sum by (unit) (count_over_time({host=\"$host\", unit!=\"\", level=~\"err|crit|alert|emerg\"}[$__interval]))",
+          "expr": "sum by (unit) (count_over_time({host=\"$host\", unit!=\"\", level=~\"error|crit|alert|emerg\"}[$__interval]))",
           "queryType": "range",
           "refId": "A"
         }
@@ -282,7 +282,7 @@
             "uid": "loki"
           },
           "editorMode": "code",
-          "expr": "{host=\"$host\", level=~\"err|crit|alert|emerg\"}",
+          "expr": "{host=\"$host\", level=~\"error|crit|alert|emerg\"}",
           "queryType": "range",
           "refId": "A"
         }
