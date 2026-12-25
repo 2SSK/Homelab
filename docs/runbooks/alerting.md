@@ -123,3 +123,27 @@ Single node `ansible-lab`, times in UTC.
   `/proc/1/mountinfo` and reported its own sandbox mounts, which are read-only
   under `ProtectSystem=strict`. Removing `ProtectProc=invisible` fixed it (8
   false read-only mounts down to 0).
+
+### 2026-12-25: SystemdUnitFlapping and dashboard error-panel drill
+
+Single node `ansible-lab`, times in UTC. Test unit `drill-flaky` was stopped
+and cleaned up afterwards; no units were left in `failed`.
+
+| Time | Event | Result |
+| ---- | ----- | ------ |
+| 04:51:47 | Unit `drill-flaky` started, restarting every 20s | — |
+| 04:53:27 | `SystemdUnitFlapping` firing | 1m40s after start, at 5 restarts (rule has no `for:`, fires once count passes 3) |
+| by 04:54:12 | Emails | Exactly 1 |
+| 04:58:12 | 4 more minutes of flapping | Still 1 email: grouping and the 4h `repeat_interval` hold back repeats |
+| — | Dashboard query `level=~"err\|crit\|alert\|emerg"` | 0 lines |
+| — | Corrected query `level=~"error\|crit\|alert\|emerg"` | 1 line (the test error sent) |
+
+- Alerting: `SystemdUnitFlapping` fired on schedule and deduplicated repeat
+  notifications properly.
+- Dashboard bug confirmed: Loki stores error-level entries as `error`, not
+  `err`, leaving both error panels blind until the regex was fixed.
+- Finding for M8: the unit's own `exit 1` messages did not count as errors.
+  systemd logs a service's stderr at `info` priority unless the service marks
+  its own level, so the Go API must emit structured JSON logs with a `level`
+  field. Without that, "error lines" only counts messages systemd itself writes
+  about the unit.
