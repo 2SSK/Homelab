@@ -110,6 +110,14 @@ groups:
           summary: "OOM kill on {{ $labels.instance }} ({{ $value }})"
           description: "At least one OOM kill was recorded on {{ $labels.instance }} in the last 5 minutes (value: {{ $value }})."
 
+      - alert: SystemdUnitFlapping
+        expr: round(increase(node_systemd_service_restart_total{job="node"}[15m])) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "Systemd unit {{ $labels.name }} restarted more than 3 times on {{ $labels.instance }}"
+          description: "Systemd unit {{ $labels.name }} on {{ $labels.instance }} restarted {{ $value }} times in the last 15 minutes."
+
       - alert: SystemdUnitFailed
         expr: node_systemd_unit_state{job="node",state="failed"} == 1
         for: 5m

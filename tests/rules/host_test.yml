@@ -407,6 +407,54 @@ tests:
         alertname: SystemdUnitFailed
         exp_alerts: []
 
+  - name: systemd-unit-flapping-fires
+    interval: 1m
+    input_series:
+      - series: 'node_systemd_service_restart_total{job="node",instance="host-1:9100",name="worker.service"}'
+        values: "0 0 1 2 3 4 4x11"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SystemdUnitFlapping
+        exp_alerts:
+          - exp_labels:
+              job: node
+              instance: host-1:9100
+              name: worker.service
+              severity: warning
+            exp_annotations:
+              summary: "Systemd unit worker.service restarted more than 3 times on host-1:9100"
+              description: "Systemd unit worker.service on host-1:9100 restarted 4 times in the last 15 minutes."
+
+  - name: systemd-unit-flapping-stays-quiet-at-exactly-three-restarts
+    interval: 1m
+    input_series:
+      - series: 'node_systemd_service_restart_total{job="node",instance="host-1:9100",name="worker.service"}'
+        values: "0 0 1 2 3 3x12"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SystemdUnitFlapping
+        exp_alerts: []
+
+  - name: systemd-unit-flapping-stays-quiet-at-three-restarts-nonzero-baseline
+    interval: 1m
+    input_series:
+      - series: 'node_systemd_service_restart_total{job="node",instance="host-1:9100",name="worker.service"}'
+        values: "10 10 11 12 13 13x12"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SystemdUnitFlapping
+        exp_alerts: []
+
+  - name: systemd-unit-flapping-stays-quiet-after-counter-reset
+    interval: 1m
+    input_series:
+      - series: 'node_systemd_service_restart_total{job="node",instance="host-1:9100",name="worker.service"}'
+        values: "0 0 1 2 3 0 0 0x10"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: SystemdUnitFlapping
+        exp_alerts: []
+
   - name: watchdog-always-fires
     interval: 1m
     input_series: []
