@@ -58,3 +58,11 @@
     owner: root
     group: "{{ grafana_group }}"
     mode: "0640"
+
+- name: Install Homelab Services dashboard
+  ansible.builtin.copy:
+    src: dashboards/homelab-services.json
+    dest: "{{ grafana_dashboards_dir }}/homelab-services.json"
+    owner: root
+    group: "{{ grafana_group }}"
+    mode: "0640"

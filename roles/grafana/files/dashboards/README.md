@@ -10,3 +10,14 @@
   `{"selected": true, "text": "Prometheus", "value": "prometheus"}` so the
   dashboard is pinned to the provisioned `prometheus` datasource UID rather
   than relying on the default datasource.
+
+## `homelab-services.json`
+
+- Dashboard UID: `homelab-services`
+- Datasources: fixed UIDs `prometheus` and `loki`.
+- The `$host` variable is populated from Loki's `host` label and is also
+  available as a Prometheus label on every node scrape target.
+- Panels: log volume per unit, error lines per unit, failed systemd units,
+  restart increases per unit, and recent error logs.
+- Journal priority values use syslog names: `err`, `crit`, `alert`, and
+  `emerg` are included in the error panels.

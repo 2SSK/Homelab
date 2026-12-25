@@ -22,9 +22,11 @@ scrape_configs:
 
   - job_name: node
     static_configs:
-      - targets:
 {% for host in groups['nodes'] %}
+      - targets:
           - "{{ hostvars[host].private_ip }}:{{ node_exporter_port }}"
+        labels:
+          host: "{{ host }}"
 {% endfor %}
 
   - job_name: alertmanager
