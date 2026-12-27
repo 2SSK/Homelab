@@ -10,6 +10,13 @@
   `{"selected": true, "text": "Prometheus", "value": "prometheus"}` so the
   dashboard is pinned to the provisioned `prometheus` datasource UID rather
   than relying on the default datasource.
+- Enabled opt-in collectors in `roles/node_exporter`: `--collector.processes`
+  (Processes Detailed States, PIDs/Threads limits) and `--collector.interrupts`
+  (IRQ Detail).
+- Expected "No data" on VMs and most VPS hosts (hardware/hypervisor-dependent
+  sysfs absent): CPU Frequency Scaling, Hardware Temperature Monitor, Cooling
+  Device Utilization, Hardware Fan Speed, CPU Throttling, ECC Memory Errors,
+  and Power Supply Status.
 
 ## `homelab-services.json`
 
