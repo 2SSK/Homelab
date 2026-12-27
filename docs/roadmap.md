@@ -248,21 +248,23 @@ Done when `make reset && make apply && make test-idempotency && make check` is a
       (Gmail email, Watchdog route, inhibition drilled 2026-12-21, see
       `docs/runbooks/alerting.md`)
 - [ ] M4.5 **External monitoring (hard requirement):** Watchdog alert to an
-      external heartbeat that pages when it stops. An external uptime check of the
-      monitoring host
-      (Watchdog to healthchecks.io done and drilled 2026-12-19; detection time not
-      yet measured; external uptime check of the monitoring host still to do)
-- [ ] M4.6 Alert rules with `promtool test rules` (see the alert set below)
-      (10 host rules and 26 tests in CI; open: two weak tests found by mutation,
-      `HostDiskWillFill` needs `for: 1h`)
-- [ ] M4.7 `roles/loki` (local filesystem storage, compactor retention) and
+      external heartbeat that pages when it stops.
+      (Watchdog to healthchecks.io done and drilled 2026-12-19; detection time
+      on `vm stop ansible-lab` still to be measured. The Watchdog heartbeat is
+      the external check of the monitoring host because the dev VM sits behind
+      libvirt NAT; an external HTTP probe of a public endpoint moves to M11.6.)
+- [x] M4.6 Alert rules with `promtool test rules` (see the alert set below)
+      (12 rules, all tests mutation-checked in CI)
+- [x] M4.7 `roles/loki` (local filesystem storage, compactor retention) and
       `roles/alloy` on all nodes: journal → Loki with `host`, `unit`, `level`, `env`
       labels. Alloy's own metrics scraped
-- [ ] M4.8 `roles/grafana`: datasources with fixed UIDs, the Node Exporter Full
+- [x] M4.8 `roles/grafana`: datasources with fixed UIDs, the Node Exporter Full
       dashboard, admin password from vault, no sign-up
-- [ ] M4.9 `roles/demo_service` on `apps`: a tiny HTTP service under systemd that
-      logs JSON to stdout. The real app replaces it in M8
-- [ ] M4.10 Services dashboard showing log volume, error rate, failed units, restarts
+- [x] M4.9 ~~`roles/demo_service`~~ — dropped. A throwaway demo service breaks
+      the `AGENTS.md` rule against stopgaps; the M8 API will be the first `apps`
+      service. The Go API must log JSON with a `level` field because the
+      2026-12-25 drill showed systemd logs a service's stderr as `info`.
+- [x] M4.10 Services dashboard showing log volume, error rate, failed units, restarts
 - [x] M4.11 Delete v1 observability, `cli/homelab.sh`, promtail. Rewrite `docs/observability.md`
 
 Done when stopping node_exporter fires exactly one `InstanceDown` to the external
@@ -424,6 +426,8 @@ Done when `go test -race` passes with ≥ 80% coverage and golangci-lint is clea
       post-deploy checklist (readiness gates below)
 - [ ] M11.4 Two-week rollback window during which v1 stays recoverable
 - [ ] M11.5 Delete `legacy/v1`, tag `v2.0.0`
+- [ ] M11.6 External HTTP probe of a public endpoint (moved from M4.5; dev VM is
+      behind libvirt NAT)
 
 ### M12: Demo fleet and recording
 
