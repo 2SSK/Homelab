@@ -7,7 +7,6 @@ aliases: ["homelab cli", "command reference", "makefile targets"]
 # Homelab - Command Reference
 
 Manage the repository through `make` targets (run from the repository root).
-The legacy shell wrapper `cli/homelab.sh` has been removed.
 
 ## Makefile Targets
 

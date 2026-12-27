@@ -10,7 +10,9 @@ password in Grafana's database automatically via `grafana cli`.
 verify directly:
 
 ```bash
-ssh ansible-lab "sudo sh -c 'curl -fsS \
-  -u admin:\"\$(cat /etc/grafana/admin_password)\" \
-  http://192.168.122.208:3000/api/user'"
+ssh ansible-lab sudo sh -s <<'EOF'
+pw=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' /etc/grafana/admin_password)
+printf 'user = "admin:%s"\n' "$pw" |
+  curl -fsS --config - http://192.168.122.208:3000/api/user
+EOF
 ```

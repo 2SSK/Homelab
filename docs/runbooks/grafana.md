@@ -30,16 +30,20 @@ Provisioned datasource UIDs (see [ADR 0002](../adr/0002-datasource-uid-stability
 - Prometheus: `prometheus`
 - Loki: `loki`
 
-Check health from the monitoring host using the vault-provisioned password file:
+Check health from the monitoring host using the vault-provisioned password file
+(credentials are passed via `curl --config -` on stdin, never on the command
+line):
 
 ```bash
-sudo sh -c '
-  pw=$(cat /etc/grafana/admin_password)
-  curl -fsS -u "admin:${pw}" http://<private_ip>:3000/api/datasources/uid/prometheus/health
-  echo
-  curl -fsS -u "admin:${pw}" http://<private_ip>:3000/api/datasources/uid/loki/health
-  echo
-'
+sudo sh -s <<'EOF'
+pw=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' /etc/grafana/admin_password)
+printf 'user = "admin:%s"\n' "$pw" |
+  curl -fsS --config - http://<private_ip>:3000/api/datasources/uid/prometheus/health
+echo
+printf 'user = "admin:%s"\n' "$pw" |
+  curl -fsS --config - http://<private_ip>:3000/api/datasources/uid/loki/health
+echo
+EOF
 ```
 
 ## Troubleshooting
