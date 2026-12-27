@@ -24,7 +24,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/phases/ssh.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/phases/tailscale.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/phases/dotfiles.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/phases/vim.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/phases/cli.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/phases/docker.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/phases/verify.sh"
 
@@ -36,7 +35,6 @@ main() {
         case $arg in
             --force)
                 force_install=true
-                export FORCE_CLI_INSTALL="true"
                 export FORCE_NETWORKD="true"
                 export FORCE_SSH="true"
                 export FORCE_TAILSCALE="true"
@@ -63,14 +61,12 @@ main() {
     setup_tailscale
     setup_dotfiles
     setup_vim_root
-    install_cli
     setup_docker
     verify_setup
 
     log_success "Homelab bootstrap completed!"
     log_info "Please reboot the system to ensure all changes take effect."
     log_info "After reboot, verify SSH access on port 2222 and Tailscale connectivity."
-    log_info "Run homelab help to see available CLI commands."
 }
 
 # Run main function

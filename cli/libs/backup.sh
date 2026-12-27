@@ -20,7 +20,7 @@ backup_check_restic_env() {
     fi
 }
 
-# Install systemd unit and timer files for backup from stacks/observability/systemd or homelab/systemd
+# Install systemd unit and timer files for backup from stacks/backup/systemd or homelab/systemd
 # Copies files into /etc/systemd/system
 backup_install_systemd_units() {
     repo_root=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}

@@ -73,32 +73,11 @@ destructive restore examples
 grafana
 
 1. ensure a recent backup and successful verify
-2. identify grafana volume name (eg. `grafana_data`): `docker volume ls`
-3. remove the grafana volume:
+2. stop Grafana: `sudo systemctl stop grafana`
+3. restore the snapshot with `sudo bash stacks/backup/restore.sh restore latest grafana_data`
+4. start Grafana (`sudo systemctl start grafana`) and verify `/api/health`
 
-```bash
-docker volume rm grafana_data
-```
-
-4. restore via helper:
-
-```bash
-sudo bash stacks/backup/restore.sh restore latest grafana_data
-```
-
-5. start grafana and validate via API health and search endpoints
-
-postgres
-
-prefer logical dumps for production; for volume-based DR test:
-
-```bash
-docker-compose -f stacks/observability/compose.yaml stop postgres
-docker volume rm postgres_data
-sudo bash stacks/backup/restore.sh restore latest postgres_data
-docker-compose -f stacks/observability/compose.yaml up -d postgres
-docker exec -it $(docker ps -qf name=postgres) psql -U postgres -c 'SELECT 1;'
-```
+*(Legacy Docker Compose restore examples were removed with the v1 observability stack; backup replacement is tracked under M6 in [roadmap.md](roadmap.md).)*
 
 validation checks
 -----------------

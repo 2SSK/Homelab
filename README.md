@@ -5,12 +5,10 @@ recoverable one. The services are native binaries under systemd, with no Docker 
 the servers. The stack is Prometheus, Alertmanager, Grafana, Loki, Alloy, Tempo,
 and OpenBao, plus a demo app that gets deployed and monitored.
 
-v1 (shell scripts and Docker Compose) is frozen at tag `v1.0.0` and branch `legacy/v1`.
-
 ## Status
 
-v2 is in progress, milestone **M3: Ansible baseline and safe operations**. The plan and its
-progress are in [docs/roadmap.md](docs/roadmap.md).
+Milestone **M4: Observability core** is in progress. The plan and its progress
+are in [docs/roadmap.md](docs/roadmap.md).
 
 ## Requirements
 
@@ -40,10 +38,7 @@ Other environments use the same playbooks: `make apply INVENTORY=inventory/<env>
 | `playbooks/`       | `site.yml` imports `base.yml` and `monitoring.yml` |
 | `roles/`           | One role per component                             |
 | `tests/`           | Scripts that assert behaviour on the lab VM        |
-| `docs/`            | Roadmap, ADRs, runbooks                      |
-
-`stacks/`, `cli/`, `docker/`, and `dotfiles/` are v1. Each is deleted in the
-milestone that replaces it.
+| `docs/`            | Roadmap, ADRs, runbooks                            |
 
 ## License
 

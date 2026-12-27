@@ -263,7 +263,7 @@ Done when `make reset && make apply && make test-idempotency && make check` is a
 - [ ] M4.9 `roles/demo_service` on `apps`: a tiny HTTP service under systemd that
       logs JSON to stdout. The real app replaces it in M8
 - [ ] M4.10 Services dashboard showing log volume, error rate, failed units, restarts
-- [ ] M4.11 Delete v1 observability, `cli/homelab.sh`, promtail. Rewrite `docs/observability.md`
+- [x] M4.11 Delete v1 observability, `cli/homelab.sh`, promtail. Rewrite `docs/observability.md`
 
 Done when stopping node_exporter fires exactly one `InstanceDown` to the external
 receiver, `vm stop ansible-lab` makes the external heartbeat page, and service

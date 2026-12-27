@@ -6,12 +6,11 @@ aliases: ["backup guide", "restore runbook"]
 
 # backup and restore — homelab
 
-Operator-facing runbook for restic-based backups shipped with this repository. The scripts and systemd templates live under `stacks/backup/` and are wrapped by the CLI at `cli/homelab.sh`.
+Operator-facing runbook for restic-based backups shipped with this repository. The scripts and systemd templates live under `stacks/backup/`.
 
 overview
 --------
 - location: `stacks/backup/` (versioned)
-- cli: `./cli/homelab.sh backup <command>`
 - scope: encrypted, incremental backups of system state (`/etc`, systemd units, SSH), application state (docker volumes, bind mounts), and repository artifacts
 
 design goals
@@ -53,12 +52,12 @@ export RESTIC_PASSWORD_FILE=/etc/homelab/restic.pass
 restic init --repo /mnt/backup/restic
 ```
 
-run a backup via CLI
---------------------
+run a backup
+------------
 From the repository root run:
 
 ```bash
-./cli/homelab.sh backup run
+sudo bash stacks/backup/backup.sh
 ```
 
 verify backups
@@ -66,7 +65,7 @@ verify backups
 Run verification and basic integrity checks:
 
 ```bash
-./cli/homelab.sh backup verify
+sudo bash stacks/backup/verify_backup.sh
 ```
 
 stage and non-destructive restore
@@ -74,46 +73,25 @@ stage and non-destructive restore
 Stage (non-destructive) restores snapshot contents into `/tmp` for inspection:
 
 ```bash
-./cli/homelab.sh backup stage
+sudo bash stacks/backup/restore.sh stage latest
 ```
 
 destructive restore (example)
 -----------------------------
-Restore a named docker volume from the latest snapshot:
+Restore backed-up state from the latest snapshot:
 
 ```bash
-./cli/homelab.sh backup restore latest grafana_data
+sudo bash stacks/backup/restore.sh restore latest grafana_data
 ```
 
 install systemd timers
 ----------------------
-Install templates and enable timers for scheduled backups and pruning:
+Install the unit and timer templates from `stacks/backup/systemd/` into `/etc/systemd/system/` and enable them:
 
 ```bash
-sudo ./cli/homelab.sh backup install-systemd
-sudo ./cli/homelab.sh backup enable-timers
-```
-
-destructive restore examples
----------------------------
-grafana (POC):
-
-```bash
-docker volume rm grafana_data
-sudo ./cli/homelab.sh backup restore latest grafana_data
-docker-compose -f stacks/observability/compose.yaml up -d grafana
-sleep 10
-curl -s -u admin:admin http://localhost:3000/api/health | jq .
-```
-
-postgres (POC): prefer `pg_dump` for Phase 2; volume restore example:
-
-```bash
-docker-compose -f stacks/observability/compose.yaml stop postgres
-docker volume rm postgres_data
-sudo ./cli/homelab.sh backup restore latest postgres_data
-docker-compose -f stacks/observability/compose.yaml up -d postgres
-docker exec -it $(docker ps -qf name=postgres) psql -U postgres -c 'SELECT 1;'
+sudo cp stacks/backup/systemd/homelab-{backup,prune}.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now homelab-backup.timer homelab-prune.timer
 ```
 
 retention & pruning
@@ -144,7 +122,7 @@ troubleshooting
 operator checklist
 ------------------
 1. mount USB and initialize restic
-2. run `./cli/homelab.sh backup run`
-3. run `./cli/homelab.sh backup verify`
+2. run `sudo bash stacks/backup/backup.sh`
+3. run `sudo bash stacks/backup/verify_backup.sh`
 4. install and enable systemd timers if desired
 5. schedule monthly destructive restore exercises and keep reports in `/var/backups/homelab/<host>/<ts>/`
