@@ -78,6 +78,83 @@ Silence the narrowest matcher that works. Never silence `Watchdog`: it would
 turn off the only alert that says alerting is dead. Silences are stored in
 `/var/lib/alertmanager`, so they survive restarts.
 
+## Alert runbooks
+
+One short section per rule in `roles/prometheus/files/rules/`. Headings match
+each alert's `runbook_url` anchor.
+
+### InstanceDown
+
+- **Meaning:** Prometheus could not scrape `node_exporter` for 2 minutes.
+- **First checks:** `ping`/`ssh <host>`, `systemctl status node_exporter`, `journalctl -u node_exporter -n 50`, and check nftables allows port 9100 from `monitoring`.
+- **Fix:** Start or repair `node_exporter` (or re-run `make apply`); if the host is unreachable, investigate power, network, or hypervisor console.
+
+### HostCPUHigh
+
+- **Meaning:** Average non-idle CPU stayed above 90% for 10 minutes.
+- **First checks:** `top`/`htop` or `ps -eo pid,comm,pcpu --sort=-pcpu | head`, and check recent deploys or cron jobs on the host.
+- **Fix:** Stop or throttle the runaway process/unit; if sustained load is expected, resize vCPUs or spread services across hosts.
+
+### HostMemoryLow
+
+- **Meaning:** Available memory stayed below 10% of total RAM for 5 minutes.
+- **First checks:** `free -m`, `ps -eo pid,comm,rss --sort=-rss | head`, and `systemd-cgtop --order=memory -n 1`.
+- **Fix:** Restart or tune the leaking service, check its `MemoryHigh`/`MemoryMax` limits, or add RAM if steady usage legitimately exceeds the host budget.
+
+### HostLoadHigh
+
+- **Meaning:** 5-minute load average per CPU stayed above 2 for 15 minutes.
+- **First checks:** `uptime`, `vmstat 1 5`, `ps -eo stat,pid,comm,pcpu --sort=-pcpu | head`, and `iostat -x 1 3` (check for `D`-state I/O wait vs CPU saturation).
+- **Fix:** Resolve the CPU or disk I/O bottleneck driving the runnable/uninterruptible queue; stop stuck jobs or scale resources if persistent.
+
+### HostDiskAlmostFull
+
+- **Meaning:** A non-virtual filesystem has had less than 10% free space for 5 minutes.
+- **First checks:** `df -h`, `du -xhd1 / | sort -h`, and check `/var/log`, `/var/lib/loki`, `/var/lib/prometheus`, and `journalctl --disk-usage`.
+- **Fix:** Remove stale files/downloads, vacuum old journald logs (`journalctl --vacuum-time=7d`), verify Loki/Prometheus retention is active, or grow the disk.
+
+### HostDiskWillFill
+
+- **Meaning:** Based on the last 6 hours of growth, the filesystem is under 40% free and predicted to hit 0 bytes within 24 hours (sustained for 1 hour).
+- **First checks:** `df -h`, `find / -xdev -type f -size +100M -mtime -1`, and inspect the trend in Grafana's Node Exporter Full dashboard.
+- **Fix:** Find and stop whatever is growing rapidly (runaway logs, backups, TSDB/chunks); prune unnecessary data or expand the volume before it fills.
+
+### HostInodesLow
+
+- **Meaning:** A non-virtual filesystem has had less than 10% free inodes for 5 minutes (many small files).
+- **First checks:** `df -i` and `du --inodes -xd2 / | sort -n | tail -n 20`.
+- **Fix:** Delete or archive the directory accumulating tiny files (temp files, mail queues, caches) and fix the job creating them.
+
+### HostFilesystemReadOnly
+
+- **Meaning:** A non-virtual filesystem has been mounted read-only for 2 minutes.
+- **First checks:** `findmnt -o TARGET,SOURCE,OPTIONS`, `dmesg -T | tail -n 50`, and `journalctl -k -n 50` for ext4/I/O errors.
+- **Fix:** Treat underlying disk/controller errors seriously: back up unpersisted data, inspect SMART/hypervisor health, and schedule `fsck` from maintenance/reboot.
+
+### HostOOMKill
+
+- **Meaning:** The kernel OOM killer terminated at least one process in the last 5 minutes (global or cgroup limit).
+- **First checks:** Check the **OOM** row on the **Homelab Services** dashboard (or `{unit="kernel"} | oom_scope!=""` in Grafana Explore) and `journalctl -k --since -30m | grep -i -E 'oom|killed process'`.
+- **Fix:** Inspect why the victim hit host RAM or its unit's `MemoryMax` (`systemctl show <unit> -p MemoryHigh -p MemoryMax -p MemoryPeak`); fix the leak or adjust the limit in the role defaults.
+
+### SystemdUnitFlapping
+
+- **Meaning:** A systemd service restarted more than 3 times in the last 15 minutes.
+- **First checks:** `systemctl status <unit>` and `journalctl -u <unit> --since -30m` (now includes PID 1 lifecycle lines).
+- **Fix:** Fix the crash cause (bad config, missing secret/dependency, permission error, or OOM kill) and re-run `make apply` if config drifted.
+
+### SystemdUnitFailed
+
+- **Meaning:** A systemd unit has been in the `failed` state for 5 minutes.
+- **First checks:** `systemctl --failed`, `systemctl status <unit>`, and `journalctl -u <unit> -n 100`.
+- **Fix:** Resolve the root cause, restart the unit (or run `make apply`), and clear obsolete transient failures with `systemctl reset-failed <unit>`.
+
+### Watchdog
+
+- **Meaning:** Heartbeat alert (`vector(1)`) that always fires to prove Prometheus → Alertmanager → healthchecks.io is working.
+- **First checks:** If you received this as an **email**, Alertmanager routing is broken; inspect `/etc/alertmanager/alertmanager.yml` and confirm the `Watchdog` child route matches `heartbeat`.
+- **Fix:** Restore the `Watchdog` route in `roles/alertmanager/templates/alertmanager.yml.j2` and run `make apply`. Never silence `Watchdog`.
+
 ## Drill log
 
 ### 2026-12-19: Alertmanager stopped for 11 minutes

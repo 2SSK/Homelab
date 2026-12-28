@@ -10,6 +10,7 @@ groups:
         annotations:
           summary: "Instance {{ $labels.instance }} is down ({{ $value }})"
           description: "Instance {{ $labels.instance }} has been down for 2 minutes (value: {{ $value }})."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#instancedown"
 
       - alert: HostCPUHigh
         expr: |
@@ -22,6 +23,7 @@ groups:
         annotations:
           summary: "CPU above 90% on {{ $labels.instance }} ({{ $value }}%)"
           description: "CPU on {{ $labels.instance }} has been above 90% for 10 minutes (value: {{ $value }}%)."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostcpuhigh"
 
       - alert: HostMemoryLow
         expr: |
@@ -35,6 +37,7 @@ groups:
         annotations:
           summary: "Memory below 10% on {{ $labels.instance }} ({{ $value }}%)"
           description: "Available memory on {{ $labels.instance }} has been below 10% for 5 minutes (value: {{ $value }}%)."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostmemorylow"
 
       - alert: HostLoadHigh
         expr: |
@@ -48,6 +51,7 @@ groups:
         annotations:
           summary: "Load above 2 per CPU on {{ $labels.instance }} ({{ $value }})"
           description: "5-minute load on {{ $labels.instance }} has been above 2 per CPU for 15 minutes (value: {{ $value }})."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostloadhigh"
 
       - alert: HostDiskAlmostFull
         expr: |
@@ -61,6 +65,7 @@ groups:
         annotations:
           summary: "Disk below 10% on {{ $labels.instance }}:{{ $labels.mountpoint }} ({{ $value }}%)"
           description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has been below 10% free for 5 minutes (value: {{ $value }}%)."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostdiskalmostfull"
 
       - alert: HostDiskWillFill
         expr: |
@@ -79,6 +84,7 @@ groups:
         annotations:
           summary: "Disk on {{ $labels.instance }}:{{ $labels.mountpoint }} will fill ({{ $value }})"
           description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is predicted to fill within 24 hours (value: {{ $value }} bytes)."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostdiskwillfill"
 
       - alert: HostInodesLow
         expr: |
@@ -92,6 +98,7 @@ groups:
         annotations:
           summary: "Inodes below 10% on {{ $labels.instance }}:{{ $labels.mountpoint }} ({{ $value }}%)"
           description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has been below 10% free inodes for 5 minutes (value: {{ $value }}%)."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostinodeslow"
 
       - alert: HostFilesystemReadOnly
         expr: node_filesystem_readonly{job="node",fstype!~"tmpfs|overlay|squashfs"} == 1
@@ -101,6 +108,7 @@ groups:
         annotations:
           summary: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is read-only ({{ $value }})"
           description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has been read-only for 2 minutes (value: {{ $value }})."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostfilesystemreadonly"
 
       - alert: HostOOMKill
         expr: increase(node_vmstat_oom_kill{job="node"}[5m]) > 0
@@ -109,6 +117,7 @@ groups:
         annotations:
           summary: "OOM kill on {{ $labels.instance }} ({{ $value }})"
           description: "At least one OOM kill was recorded on {{ $labels.instance }} in the last 5 minutes (value: {{ $value }})."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostoomkill"
 
       - alert: SystemdUnitFlapping
         expr: round(increase(node_systemd_service_restart_total{job="node"}[15m])) > 3
@@ -117,6 +126,7 @@ groups:
         annotations:
           summary: "Systemd unit {{ $labels.name }} restarted more than 3 times on {{ $labels.instance }}"
           description: "Systemd unit {{ $labels.name }} on {{ $labels.instance }} restarted {{ $value }} times in the last 15 minutes."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#systemdunitflapping"
 
       - alert: SystemdUnitFailed
         expr: node_systemd_unit_state{job="node",state="failed"} == 1
@@ -126,3 +136,4 @@ groups:
         annotations:
           summary: "Systemd unit {{ $labels.name }} failed on {{ $labels.instance }} ({{ $value }})"
           description: "Systemd unit {{ $labels.name }} on {{ $labels.instance }} has been in failed state for 5 minutes (value: {{ $value }})."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#systemdunitfailed"

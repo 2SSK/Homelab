@@ -9,3 +9,4 @@ groups:
         annotations:
           summary: "Alerting pipeline heartbeat"
           description: "This alert is always firing."
+          runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#watchdog"

@@ -22,6 +22,7 @@ tests:
             exp_annotations:
               summary: "Instance host-1:9100 is down (0)"
               description: "Instance host-1:9100 has been down for 2 minutes (value: 0)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#instancedown"
 
   - name: instance-down-stays-quiet-before-for
     interval: 1m
@@ -58,6 +59,7 @@ tests:
             exp_annotations:
               summary: "CPU above 90% on host-1:9100 (95%)"
               description: "CPU on host-1:9100 has been above 90% for 10 minutes (value: 95%)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostcpuhigh"
 
   - name: cpu-high-stays-quiet-below-threshold
     interval: 1m
@@ -97,6 +99,7 @@ tests:
             exp_annotations:
               summary: "Memory below 10% on host-1:9100 (5%)"
               description: "Available memory on host-1:9100 has been below 10% for 5 minutes (value: 5%)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostmemorylow"
 
   - name: memory-low-stays-quiet-below-threshold
     interval: 1m
@@ -142,6 +145,7 @@ tests:
             exp_annotations:
               summary: "Load above 2 per CPU on host-1:9100 (2.5)"
               description: "5-minute load on host-1:9100 has been above 2 per CPU for 15 minutes (value: 2.5)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostloadhigh"
 
   - name: load-high-stays-quiet-below-threshold
     interval: 1m
@@ -192,6 +196,7 @@ tests:
             exp_annotations:
               summary: "Disk below 10% on host-1:9100:/ (5%)"
               description: "Filesystem / on host-1:9100 has been below 10% free for 5 minutes (value: 5%)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostdiskalmostfull"
 
   - name: disk-almost-full-stays-quiet-below-threshold
     interval: 1m
@@ -238,6 +243,7 @@ tests:
             exp_annotations:
               summary: "Disk on host-1:9100:/ will fill (-30000)"
               description: "Filesystem / on host-1:9100 is predicted to fill within 24 hours (value: -30000 bytes)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostdiskwillfill"
 
   - name: disk-will-fill-stays-quiet-before-for
     interval: 1m
@@ -308,6 +314,7 @@ tests:
             exp_annotations:
               summary: "Inodes below 10% on host-1:9100:/ (5%)"
               description: "Filesystem / on host-1:9100 has been below 10% free inodes for 5 minutes (value: 5%)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostinodeslow"
 
   - name: inodes-low-stays-quiet-below-threshold
     interval: 1m
@@ -340,6 +347,7 @@ tests:
             exp_annotations:
               summary: "Filesystem / on host-1:9100 is read-only (1)"
               description: "Filesystem / on host-1:9100 has been read-only for 2 minutes (value: 1)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostfilesystemreadonly"
 
   - name: filesystem-read-only-stays-quiet
     interval: 1m
@@ -367,6 +375,7 @@ tests:
             exp_annotations:
               summary: "OOM kill on host-1:9100 (1)"
               description: "At least one OOM kill was recorded on host-1:9100 in the last 5 minutes (value: 1)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#hostoomkill"
 
   - name: oom-kill-stays-quiet
     interval: 1m
@@ -396,6 +405,7 @@ tests:
             exp_annotations:
               summary: "Systemd unit nginx.service failed on host-1:9100 (1)"
               description: "Systemd unit nginx.service on host-1:9100 has been in failed state for 5 minutes (value: 1)."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#systemdunitfailed"
 
   - name: systemd-unit-failed-stays-quiet
     interval: 1m
@@ -424,6 +434,7 @@ tests:
             exp_annotations:
               summary: "Systemd unit worker.service restarted more than 3 times on host-1:9100"
               description: "Systemd unit worker.service on host-1:9100 restarted 4 times in the last 15 minutes."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#systemdunitflapping"
 
   - name: systemd-unit-flapping-stays-quiet-at-exactly-three-restarts
     interval: 1m
@@ -462,6 +473,7 @@ tests:
             exp_annotations:
               summary: "Systemd unit worker.service restarted more than 3 times on host-1:9100"
               description: "Systemd unit worker.service on host-1:9100 restarted 5 times in the last 15 minutes."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#systemdunitflapping"
 
   - name: watchdog-always-fires
     interval: 1m
@@ -475,3 +487,4 @@ tests:
             exp_annotations:
               summary: "Alerting pipeline heartbeat"
               description: "This alert is always firing."
+              runbook_url: "https://github.com/2SSK/Homelab/blob/main/docs/runbooks/alerting.md#watchdog"
