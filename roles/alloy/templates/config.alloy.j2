@@ -8,6 +8,13 @@ loki.relabel "journal" {
 		source_labels = ["__journal__systemd_unit"]
 		target_label  = "unit"
 	}
+	// Kernel journal entries have no systemd unit; give them a stable unit label.
+	rule {
+		source_labels = ["__journal__transport"]
+		regex         = "kernel"
+		target_label  = "unit"
+		replacement   = "kernel"
+	}
 
 	// Collapse per-login SSH session scopes into one stream.
 	rule {
@@ -40,7 +47,7 @@ loki.source.journal "read" {
 		env  = "{{ env }}",
 	}
 
-	forward_to = [loki.write.monitoring.receiver]
+	forward_to = [loki.process.oom.receiver]
 }
 
 loki.write "monitoring" {
@@ -49,4 +56,50 @@ loki.write "monitoring" {
 		url = "http://{{ hostvars[host].private_ip }}:{{ loki_port }}/loki/api/v1/push"
 	}
 {% endfor %}
+}
+
+loki.process "oom" {
+	forward_to = [loki.write.monitoring.receiver]
+
+	// Parse only the two known kernel OOM message formats.
+	// Keep process and scope as structured metadata, not stream labels.
+	stage.match {
+		selector = "{unit=\"kernel\"} |~ \"^Memory cgroup out of memory: Killed process\""
+
+		stage.regex {
+			expression = "^Memory cgroup out of memory: Killed process [0-9]+ \\((?P<process>[^)]+)\\)"
+		}
+
+		stage.template {
+			source   = "oom_scope"
+			template = "cgroup"
+		}
+
+		stage.structured_metadata {
+			values = {
+				process   = "",
+				oom_scope = "",
+			}
+		}
+	}
+
+	stage.match {
+		selector = "{unit=\"kernel\"} |~ \"^Out of memory: Killed process\""
+
+		stage.regex {
+			expression = "^Out of memory: Killed process [0-9]+ \\((?P<process>[^)]+)\\)"
+		}
+
+		stage.template {
+			source   = "oom_scope"
+			template = "global"
+		}
+
+		stage.structured_metadata {
+			values = {
+				process   = "",
+				oom_scope = "",
+			}
+		}
+	}
 }
