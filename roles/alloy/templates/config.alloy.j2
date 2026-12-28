@@ -8,6 +8,15 @@ loki.relabel "journal" {
 		source_labels = ["__journal__systemd_unit"]
 		target_label  = "unit"
 	}
+
+	// PID 1 lifecycle messages carry _SYSTEMD_UNIT=init.scope and UNIT=<target>.
+	// Prefer UNIT when non-empty so they land in the target unit's stream.
+	rule {
+		source_labels = ["__journal_unit"]
+		regex         = "(.+)"
+		target_label  = "unit"
+	}
+
 	// Kernel journal entries have no systemd unit; give them a stable unit label.
 	rule {
 		source_labels = ["__journal__transport"]
