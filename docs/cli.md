@@ -14,7 +14,7 @@ Manage the repository through `make` targets (run from the repository root).
 | ------ | ----------- |
 | `make help` | Show available targets |
 | `make deps` | Install pinned Python/Ansible dependencies and collections |
-| `make lint` | Run `yamllint`, `ansible-lint`, and `shellcheck` |
+| `make lint` | Run `yamllint`, `ansible-lint`, `shellcheck`, and dashboard JSON validation |
 | `make apply` | Apply `playbooks/site.yml` to `INVENTORY` (default: `inventory/dev`) |
 | `make patch` | Run rolling OS patching (`playbooks/patch.yml`) |
 | `make check` | Run Ansible in check mode with diff |

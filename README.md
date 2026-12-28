@@ -25,7 +25,7 @@ make reset         # revert ansible-lab to its fresh snapshot
 make apply         # run playbooks/site.yml against inventory/dev
 make apply         # a second run must report changed=0
 make check         # dry run with diff
-make lint          # yamllint, ansible-lint, shellcheck
+make lint          # yamllint, ansible-lint, shellcheck, dashboard JSON
 ```
 
 Other environments use the same playbooks: `make apply INVENTORY=inventory/<env>`.

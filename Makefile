@@ -20,6 +20,9 @@ lint: ## Run all linters
 	uv run yamllint .
 	uv run ansible-lint
 	uv run shellcheck tests/*.sh
+	for f in roles/grafana/files/dashboards/*.json; do \
+		uv run python -m json.tool "$$f" > /dev/null || { echo "Invalid JSON: $$f" >&2; exit 1; }; \
+	done
 
 apply: ## Apply Ansible playbook
 	uv run ansible-playbook -i $(INVENTORY) $(PLAYBOOK) --vault-id $(VAULT_ID)
