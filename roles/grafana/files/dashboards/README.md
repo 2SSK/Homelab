@@ -24,7 +24,16 @@
 - Datasources: fixed UIDs `prometheus` and `loki`.
 - The `$host` variable is populated from Loki's `host` label and is also
   available as a Prometheus label on every node scrape target.
-- Panels: log volume per unit, error lines per unit, failed systemd units,
-  restart increases per unit, and recent error logs.
+- Panels:
+  - Log volume per unit.
+  - Error lines per unit.
+  - Failed systemd units.
+  - Restart increases per unit.
+  - Recent error logs.
+  - OOM kills per day, split by `oom_scope`.
+  - Top OOM-killed processes.
+  - Raw kernel OOM kill logs.
+- OOM `process` and `oom_scope` values are Loki structured metadata,
+  not stream labels. Queries filter them after the stream selector.
 - Journal priority values use `error`, `crit`, `alert`, and `emerg` in the
   error panels (Loki reports syslog error priority as `error`, not `err`).
