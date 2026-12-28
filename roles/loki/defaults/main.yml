@@ -15,6 +15,9 @@ loki_grpc_port: 9096
 loki_retention_period: 168h
 loki_url: "http://{{ private_ip }}:{{ loki_port }}"
 
+loki_memory_high: 256M
+loki_memory_max: 384M
+
 loki_release_url: >-
   https://github.com/grafana/loki/releases/download/v{{
    loki_version }}/loki-linux-{{ loki_arch }}.zip

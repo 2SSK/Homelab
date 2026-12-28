@@ -22,6 +22,9 @@ ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=5s
 
+MemoryHigh={{ prometheus_memory_high }}
+MemoryMax={{ prometheus_memory_max }}
+
 UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict

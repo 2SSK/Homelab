@@ -14,6 +14,9 @@ ExecStart={{ node_exporter_current }}/node_exporter --web.listen-address={{ priv
 Restart=on-failure
 RestartSec=5s
 
+MemoryHigh={{ node_exporter_memory_high }}
+MemoryMax={{ node_exporter_memory_max }}
+
 UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict

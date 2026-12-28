@@ -12,6 +12,9 @@ alertmanager_config_dir: /etc/alertmanager
 alertmanager_data_dir: /var/lib/alertmanager
 alertmanager_url: "http://{{ private_ip }}:{{ alertmanager_port }}"
 
+alertmanager_memory_high: 64M
+alertmanager_memory_max: 96M
+
 alertmanager_smtp_password_file: >-
   {{ alertmanager_config_dir }}/smtp_auth_password
 alertmanager_watchdog_url_file: >-

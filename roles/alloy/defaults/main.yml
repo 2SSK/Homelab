@@ -19,6 +19,9 @@ alloy_loki_url: >-
 
 alloy_journal_max_age: 3h
 
+alloy_memory_high: 256M
+alloy_memory_max: 384M
+
 alloy_release_url: >-
   https://github.com/grafana/alloy/releases/download/v{{
   alloy_version }}/alloy-linux-{{ alloy_arch }}.zip

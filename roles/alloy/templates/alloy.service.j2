@@ -19,6 +19,9 @@ ExecStart={{ alloy_current }}/alloy-linux-{{ alloy_arch }} run \
 Restart=on-failure
 RestartSec=5s
 
+MemoryHigh={{ alloy_memory_high }}
+MemoryMax={{ alloy_memory_max }}
+
 UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict

@@ -90,20 +90,22 @@ keeps the standard `job="node"` that community dashboards and alert rules expect
 
 ### Retention and resource budget (dev VM)
 
-| Component | Retention | Disk budget | RAM target |
-| --------- | --------- | ----------- | ---------- |
-| Prometheus | 15 days **or** 5 GB, whichever first | 5 GB | ~300 MB |
-| Loki | 7 days (compactor) | 5 GB | ~250 MB (~160 MB measured) |
-| Grafana | n/a (SQLite) | < 100 MB | ~374 MB (measured) |
-| Alertmanager | 5 days of silences/notification log | < 50 MB | ~30 MB |
-| Alloy, node_exporter (per node) | n/a | < 100 MB | ~220 MB (measured), ~20 MB |
-| **Total** | | **~11 GB of 26 GB free** | **~1,194 MB of 3 GiB** |
+| Component | Retention | Disk budget | Measured peak | `MemoryHigh` | `MemoryMax` |
+| --------- | --------- | ----------- | ------------: | -----------: | ----------: |
+| Prometheus | 15 days **or** 5 GB, whichever first | 5 GB | 126 MiB | 192M | 256M |
+| Loki | 7 days (compactor) | 5 GB | 185 MiB | 256M | 384M |
+| Grafana | n/a (SQLite) | < 100 MB | 686 MiB | 768M | 1024M |
+| Alertmanager | 5 days of silences/notification log | < 50 MB | 41 MiB | 64M | 96M |
+| Alloy (per node) | n/a | < 100 MB | 51 MiB (221 MiB RSS) | 256M | 384M |
+| node_exporter (per node) | n/a | < 10 MB | 26 MiB | 48M | 64M |
+| **Total** | | **~11 GB of 26 GB free** | **~1,116 MiB** | **1,584M** | **2,208M of 2,907 MiB** |
 
-RAM targets are estimates except where noted as measured; Grafana's ~374 MB
-and Alloy's ~220 MB measured usage replace earlier ~150 MB estimates and should
-be revisited if they grow. M4.10 measures the remaining components and sets
-`MemoryMax=` once the real numbers are known, so one component cannot push the
-host into the OOM killer.
+Peaks are cgroup `MemoryPeak` values measured on `ansible-lab` after ~2 hours
+of runtime (2026-12-28). `MemoryHigh` throttles and triggers reclaim once
+exceeded; `MemoryMax` is the hard cgroup OOM-kill ceiling. Alloy's cgroup peak
+was low after restart because its text pages were cached under another cgroup,
+so its limit is sized for its 221 MiB RSS on cold start. Each limit is a role
+default (`*_memory_high` / `*_memory_max`) so prod can override it.
 
 ## Consequences
 

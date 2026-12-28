@@ -18,6 +18,9 @@ ExecStart={{ grafana_current }}/bin/grafana server \
 Restart=on-failure
 RestartSec=5s
 
+MemoryHigh={{ grafana_memory_high }}
+MemoryMax={{ grafana_memory_max }}
+
 UMask=0077
 NoNewPrivileges=true
 

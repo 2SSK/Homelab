@@ -9,6 +9,9 @@ prometheus_user: prometheus
 prometheus_retention_time: 15d
 prometheus_retention_size: 5GB
 
+prometheus_memory_high: 192M
+prometheus_memory_max: 256M
+
 prometheus_base_dir: /opt/prometheus
 prometheus_current: "{{ prometheus_base_dir }}/current"
 prometheus_config_dir: /etc/prometheus

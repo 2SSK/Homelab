@@ -17,6 +17,9 @@ ExecStart={{ loki_current }}/loki-linux-{{ loki_arch }} \
 Restart=on-failure
 RestartSec=5s
 
+MemoryHigh={{ loki_memory_high }}
+MemoryMax={{ loki_memory_max }}
+
 UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict
