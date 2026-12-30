@@ -25,6 +25,9 @@ grafana_secret_key_file: "{{ grafana_config_dir }}/secret_key"
 
 grafana_url: "http://{{ private_ip }}:{{ grafana_port }}"
 
+grafana_root_url: >-
+  http://{{ hostvars[groups['web'][0]].private_ip }}/
+
 grafana_memory_high: 768M
 grafana_memory_max: 1024M
 

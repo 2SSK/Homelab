@@ -3,11 +3,13 @@
   ansible.builtin.assert:
     that:
       - groups['monitoring'] | length > 0
+      - groups['web'] | length > 0
+      - hostvars[groups['web'][0]].private_ip is defined
       - prometheus_port is defined
       - loki_port is defined
     fail_msg: >-
-      Grafana provisioning requires a monitoring host,
-      Prometheus port and Loki port.
+      Grafana provisioning requires monitoring and web hosts,
+      web private_ip, Prometheus port, and Loki port.
 
 - name: Create Grafana datasource provisioning directory
   ansible.builtin.file:

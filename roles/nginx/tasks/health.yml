@@ -1,0 +1,23 @@
+---
+- name: Apply pending Nginx handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify Nginx configuration
+  ansible.builtin.command:
+    argv:
+      - nginx
+      - -t
+  changed_when: false
+
+- name: Wait for Grafana through Nginx
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ nginx_listen_port }}/api/health"
+    method: GET
+    status_code: 200
+    return_content: true
+  register: nginx_health
+  until:
+    - nginx_health.status == 200
+    - nginx_health.json.database | default('') == 'ok'
+  retries: 20
+  delay: 3

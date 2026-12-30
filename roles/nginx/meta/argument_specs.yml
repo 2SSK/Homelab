@@ -1,0 +1,49 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure Nginx as the Grafana reverse proxy.
+    options:
+      nginx_listen_port:
+        type: int
+        required: false
+        description: TCP port Nginx listens on (defaults to nginx_port).
+
+      nginx_server_name:
+        type: str
+        required: false
+        description: Value for the server_name directive.
+
+      nginx_access_log:
+        type: str
+        required: false
+        description: Path to the JSON access log file.
+
+      nginx_error_log:
+        type: str
+        required: false
+        description: Path to the Nginx error log file.
+
+      nginx_proxy_connect_timeout:
+        type: str
+        required: false
+        description: Timeout for establishing a connection to Grafana.
+
+      nginx_proxy_read_timeout:
+        type: str
+        required: false
+        description: Timeout for reading a response from Grafana.
+
+      nginx_proxy_send_timeout:
+        type: str
+        required: false
+        description: Timeout for sending a request to Grafana.
+
+      nginx_memory_high:
+        type: str
+        required: false
+        description: systemd MemoryHigh soft limit for nginx.service.
+
+      nginx_memory_max:
+        type: str
+        required: false
+        description: systemd MemoryMax hard limit for nginx.service.

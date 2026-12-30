@@ -10,6 +10,8 @@ mode = console
 [server]
 http_addr = {{ private_ip }}
 http_port = {{ grafana_port }}
+domain = {{ hostvars[groups['web'][0]].private_ip }}
+root_url = {{ grafana_root_url }}
 
 [users]
 allow_sign_up = false

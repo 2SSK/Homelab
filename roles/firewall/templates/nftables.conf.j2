@@ -25,5 +25,11 @@ table inet homelab {
         ip saddr { {{ firewall_admin_cidrs | join(', ') }} } tcp dport {{ firewall_grafana_port }} accept
 {% endif %}
 {% endif %}
+
+{% if inventory_hostname in groups['web'] %}
+{% if firewall_admin_cidrs | length > 0 %}
+        ip saddr { {{ firewall_admin_cidrs | join(', ') }} } tcp dport {{ firewall_nginx_port }} accept
+{% endif %}
+{% endif %}
     }
 }

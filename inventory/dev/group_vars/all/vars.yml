@@ -26,3 +26,4 @@ alloy_port: 12345
 
 grafana_port: 3000
 prometheus_port: 9090
+nginx_port: 80

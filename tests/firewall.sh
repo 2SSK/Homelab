@@ -12,7 +12,7 @@ probe() {
 }
 
 # Reachable first: if the host is down, every port would "time out" and pass.
-for port in 22 3000; do
+for port in 22 80 3000; do
 	if probe "$port"; then
 		echo "PASS: $port reachable"
 	else

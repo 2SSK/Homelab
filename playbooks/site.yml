@@ -5,3 +5,6 @@
 
 - name: Monitoring stack
   ansible.builtin.import_playbook: monitoring.yml
+
+- name: Web stack
+  ansible.builtin.import_playbook: web.yml

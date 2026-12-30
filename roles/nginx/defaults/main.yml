@@ -1,0 +1,13 @@
+---
+nginx_listen_port: "{{ nginx_port }}"
+nginx_server_name: _
+
+nginx_access_log: /var/log/nginx/access.json.log
+nginx_error_log: /var/log/nginx/error.log
+
+nginx_proxy_connect_timeout: 3s
+nginx_proxy_read_timeout: 10s
+nginx_proxy_send_timeout: 10s
+
+nginx_memory_high: 128M
+nginx_memory_max: 192M
