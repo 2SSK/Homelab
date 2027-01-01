@@ -47,3 +47,28 @@ argument_specs:
         type: str
         required: false
         description: systemd MemoryMax hard limit for nginx.service.
+
+      nginx_log_group:
+        type: str
+        required: false
+        description: Group owning Nginx log files for non-root readers.
+
+      nginx_log_dir:
+        type: str
+        required: false
+        description: Directory containing Nginx log files.
+
+      nginx_logrotate_file:
+        type: str
+        required: false
+        description: Destination path for the Nginx logrotate configuration.
+
+      nginx_logrotate_frequency:
+        type: str
+        required: false
+        description: Rotation schedule for Nginx logs (e.g. daily).
+
+      nginx_logrotate_retention:
+        type: int
+        required: false
+        description: Number of rotated Nginx log files to retain.

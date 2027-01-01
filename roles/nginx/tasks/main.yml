@@ -2,6 +2,9 @@
 - name: Install Nginx
   ansible.builtin.import_tasks: install.yml
 
+- name: Configure Nginx log access
+  ansible.builtin.import_tasks: logs.yml
+
 - name: Configure Nginx
   ansible.builtin.import_tasks: configure.yml
 

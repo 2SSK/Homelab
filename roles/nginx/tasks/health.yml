@@ -21,3 +21,20 @@
     - nginx_health.json.database | default('') == 'ok'
   retries: 20
   delay: 3
+
+- name: Find existing Nginx log files
+  ansible.builtin.find:
+    paths: "{{ nginx_log_dir }}"
+    patterns: "*.log"
+    file_type: file
+    recurse: false
+  register: nginx_existing_logs
+
+- name: Ensure existing Nginx logs are readable by Alloy
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    group: "{{ nginx_log_group }}"
+    mode: "0640"
+  loop: "{{ nginx_existing_logs.files }}"
+  loop_control:
+    label: "{{ item.path }}"

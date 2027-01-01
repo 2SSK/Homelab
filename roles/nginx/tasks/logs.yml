@@ -1,0 +1,22 @@
+---
+- name: Create Nginx log access group
+  ansible.builtin.group:
+    name: "{{ nginx_log_group }}"
+    system: true
+
+- name: Ensure Nginx log directory has dedicated ownership
+  ansible.builtin.file:
+    path: "{{ nginx_log_dir }}"
+    state: directory
+    owner: root
+    group: "{{ nginx_log_group }}"
+    # Traverse bit lets www-data workers reopen logs on USR1 without listing.
+    mode: "2751"
+
+- name: Deploy Nginx logrotate configuration
+  ansible.builtin.template:
+    src: logrotate-nginx.j2
+    dest: "{{ nginx_logrotate_file }}"
+    owner: root
+    group: root
+    mode: "0644"

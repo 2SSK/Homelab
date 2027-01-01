@@ -66,6 +66,40 @@ loki.write "monitoring" {
 	}
 {% endfor %}
 }
+{% if inventory_hostname in groups['web'] %}
+
+loki.relabel "nginx" {
+	forward_to = [loki.write.monitoring.receiver]
+
+	// File sources add filename automatically.
+	// Drop it to avoid creating a separate stream per rotated file.
+	rule {
+		action = "labeldrop"
+		regex  = "filename"
+	}
+}
+
+loki.source.file "nginx" {
+	targets = [
+		{
+			"__path__" = "/var/log/nginx/access.json.log",
+			"host"     = "{{ inventory_hostname }}",
+			"env"      = "{{ env }}",
+			"unit"     = "nginx.service",
+			"log_type" = "access",
+		},
+		{
+			"__path__" = "/var/log/nginx/error.log",
+			"host"     = "{{ inventory_hostname }}",
+			"env"      = "{{ env }}",
+			"unit"     = "nginx.service",
+			"log_type" = "error",
+		},
+	]
+
+	forward_to = [loki.relabel.nginx.receiver]
+}
+{% endif %}
 
 loki.process "oom" {
 	forward_to = [loki.write.monitoring.receiver]

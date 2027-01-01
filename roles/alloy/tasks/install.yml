@@ -4,17 +4,23 @@
     name: "{{ alloy_group }}"
     system: true
 
+- name: Ensure Alloy supplementary groups exist
+  ansible.builtin.group:
+    name: "{{ item }}"
+    system: true
+  loop: "{{ alloy_extra_groups }}"
+
 - name: Create Alloy system user
   ansible.builtin.user:
     name: "{{ alloy_user }}"
     group: "{{ alloy_group }}"
-    groups:
-      - systemd-journal
+    groups: "{{ ['systemd-journal'] + alloy_extra_groups }}"
     append: true
     system: true
     create_home: false
     home: /nonexistent
     shell: /usr/sbin/nologin
+  notify: Restart Alloy
 
 - name: Create Alloy configuration directory
   ansible.builtin.file:

@@ -25,3 +25,5 @@ alloy_memory_max: 384M
 alloy_release_url: >-
   https://github.com/grafana/alloy/releases/download/v{{
   alloy_version }}/alloy-linux-{{ alloy_arch }}.zip
+
+alloy_extra_groups: []

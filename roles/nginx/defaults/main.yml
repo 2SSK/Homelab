@@ -11,3 +11,9 @@ nginx_proxy_send_timeout: 10s
 
 nginx_memory_high: 128M
 nginx_memory_max: 192M
+
+nginx_log_group: nginx-log
+nginx_log_dir: /var/log/nginx
+nginx_logrotate_file: /etc/logrotate.d/nginx
+nginx_logrotate_frequency: daily
+nginx_logrotate_retention: 14

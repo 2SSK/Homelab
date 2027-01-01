@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+
+{{ nginx_log_dir }}/*.log {
+    {{ nginx_logrotate_frequency }}
+    missingok
+    rotate {{ nginx_logrotate_retention }}
+    compress
+    delaycompress
+    notifempty
+    create 0640 www-data {{ nginx_log_group }}
+    sharedscripts
+
+    postrotate
+        if [ -s /run/nginx.pid ]; then
+            kill -USR1 "$(cat /run/nginx.pid)"
+        fi
+    endscript
+}
