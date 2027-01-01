@@ -1,5 +1,5 @@
 ---
-alertmanager_email_to: "100ravsinghkarmwar@gmail.com"
+alertmanager_email_to: "{{ vault_alertmanager_email_to }}"
 alertmanager_email_from: "{{ vault_alertmanager_email_from }}"
 alertmanager_smtp_username: "{{ vault_alertmanager_smtp_username }}"
 grafana_root_url: "http://{{ hostvars[groups['web'][0]].private_ip }}/"
