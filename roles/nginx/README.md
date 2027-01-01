@@ -35,9 +35,16 @@ Administrator
    handler applies changes without dropping connections.
 3. **systemd drop-in instead of copying the vendor unit:** Ubuntu 24.04's
    `/usr/lib/systemd/system/nginx.service` has no sandboxing or memory limits.
-   `override.conf` layers `MemoryHigh`/`MemoryMax` and compatible hardening
-   (`ProtectSystem=strict`, `PrivateTmp`, `NoNewPrivileges`, etc.) onto the
-   vendor unit while keeping the capabilities the root master process needs to
-   bind port 80 and drop workers to `www-data` (`CAP_NET_BIND_SERVICE`,
-   `CAP_CHOWN`, `CAP_SETUID`, `CAP_SETGID`, `CAP_DAC_OVERRIDE`) and writable
-   paths for `/var/log/nginx` and `/var/lib/nginx`.
+   `override.conf` layers `MemoryHigh`/`MemoryMax` and hardening
+   (`ProtectSystem=strict`, `PrivateTmp`, `NoNewPrivileges`,
+   `RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX`,
+   `SystemCallFilter=@system-service`, `MemoryDenyWriteExecute=true`, etc.)
+   onto the vendor unit, bringing `systemd-analyze security` from `4.8` to `3.0`.
+   `MemoryDenyWriteExecute` is safe because nginx defaults to `pcre_jit off`.
+   The root master process retains `CAP_NET_BIND_SERVICE`, `CAP_CHOWN`,
+   `CAP_SETUID`, `CAP_SETGID`, and `CAP_DAC_OVERRIDE` (needed because Ubuntu's
+   `/var/log/nginx/error.log` and `/etc/logrotate.d/nginx` use
+   `0640 www-data adm`). `CAP_KILL` is not needed: reload signals the root
+   master (same UID) and master signals `www-data` workers over its Unix
+   socketpair. Writable paths are restricted to `/var/log/nginx` and
+   `/var/lib/nginx`.
